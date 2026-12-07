@@ -8,10 +8,10 @@ Outputs
                      (0.5" x 1.75", 80 per sheet), for inside the book.
 
 Usage
-  python3 make_labels.py books.csv
-  python3 make_labels.py books.csv --skip-stickers 12     # start on a partly-used label sheet
-  python3 make_labels.py books.csv --sticker-barcode      # add a tiny barcode to stickers
-  python3 make_labels.py books.csv --guides               # outline stickers for a plain-paper test
+  uv run hls-labels data/books.csv
+  uv run hls-labels data/books.csv --skip-stickers 12   # start on a partly-used label sheet
+  uv run hls-labels data/books.csv --sticker-barcode    # add a tiny barcode to stickers
+  uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
 
 CSV columns: id,title,author,hls,cutter,ddc,location,added
   id      Key identifier, e.g. HLS-000001 (also goes in LibraryThing's Barcode field)

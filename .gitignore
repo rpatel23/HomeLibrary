@@ -12,6 +12,9 @@ dist/
 venv/
 env/
 
+# ---- Claude Code ----
+.claude/settings.local.json
+
 # ---- Editors / OS ----
 .idea/
 .vscode/
@@ -21,17 +24,16 @@ Thumbs.db
 desktop.ini
 
 # ---- HLS generated output ----
-# Printable PDFs are regenerated from books.csv by make_labels.py.
-# The two sample outputs below are kept as a reference for print alignment.
+# Printable PDFs are regenerated from data/books.csv by src/hls/labels.py.
+# The committed samples/ copies are kept as a print-alignment reference.
 *.pdf
-!hls-cards.pdf
-!hls-stickers.pdf
+!samples/*.pdf
 
 # ---- Per-batch book lists ----
-# books.csv is the master list and IS tracked.
-# Small per-batch CSVs (new.csv, batch3.csv, ...) are scratch files.
-new.csv
-batch*.csv
+# data/books.csv is the master list and IS tracked.
+# Small per-batch CSVs are scratch files for printing one batch.
+data/new.csv
+data/batch*.csv
 
 # ---- LibraryThing exports ----
 librarything*.json
