@@ -247,8 +247,8 @@ def make_stickers(books, out, skip, with_barcode, guides):
 def check_classes(books):
     """Warn about `hls` values that aren't real HLS classes.
 
-    Advisory only: a warning never stops the PDFs being written. Does nothing if
-    HLS_SCHEDULE_PATH isn't configured.
+    Advisory only: never blocks the PDFs or changes the exit code. Silent when
+    HLS_SCHEDULE_PATH isn't set.
     """
     try:
         sched = schedule.load()
@@ -258,16 +258,20 @@ def check_classes(books):
     if sched is None:
         return
 
-    unknown = sched.unknown(b.get("hls") for b in books)
-    if unknown:
+    bad = []
+    for b in books:
+        code = (b.get("hls") or "").strip()
+        if code and code not in sched.codes:
+            bad.append((b, code))
+    if bad:
+        codes = sorted({c for _, c in bad})
         print(
-            f"warning: {len(unknown)} HLS class(es) not in schedule {sched.version}: "
-            + ", ".join(unknown),
+            f"warning: {len(codes)} HLS class(es) not in schedule "
+            f"{sched.version}: {', '.join(codes)}",
             file=sys.stderr,
         )
-        for b in books:
-            if (b.get("hls") or "").strip() in unknown:
-                print(f"  {b['id']}  {b['hls']}  {b['title'][:48]}", file=sys.stderr)
+        for b, code in bad:
+            print(f"  {b['id']}  {code}  {b['title'][:48]}", file=sys.stderr)
 
 
 def main():

@@ -1,15 +1,5 @@
-# Normalise text files to LF in the repo, checked out native on Windows.
+# Text normalised to LF in the repo; binaries left alone. Without the binary
+# marks, autocrlf corrupts the seal PNG.
 * text=auto
-
-# Never touch these — CRLF conversion corrupts them.
-*.pdf   binary
-*.png   binary
-*.jpg   binary
-*.jpeg  binary
-*.svg   text eol=lf
-
-# Keep the printable output and the CSV byte-exact across machines.
-books.csv   text eol=lf
-*.csv       text eol=lf
-*.py        text eol=lf
-uv.lock     text eol=lf linguist-generated=true
+*.pdf binary
+*.png binary

@@ -1,46 +1,21 @@
-# ---- Python ----
+# Python / uv
 __pycache__/
 *.py[cod]
-*.egg-info/
-build/
-dist/
-.pytest_cache/
 .ruff_cache/
-
-# ---- Virtual environments ----
 .venv/
-venv/
-env/
 
-# ---- Local environment ----
-# Machine-specific paths. .env.example is the committed template.
+# Local config: machine-specific paths
 .env
-.env.local
-
-# ---- Claude Code ----
 .claude/settings.local.json
 
-# ---- Editors / OS ----
+# Editors
 .idea/
 .vscode/
-*.swp
-.DS_Store
-Thumbs.db
-desktop.ini
 
-# ---- HLS generated output ----
-# Printable PDFs are regenerated from data/books.csv by src/hls/labels.py.
-# The committed samples/ copies are kept as a print-alignment reference.
+# Generated output and per-batch scratch lists
 *.pdf
-!samples/*.pdf
-
-# ---- Per-batch book lists ----
-# data/books.csv is the master list and IS tracked.
-# Small per-batch CSVs are scratch files for printing one batch.
 data/new.csv
 data/batch*.csv
 
-# ---- LibraryThing exports ----
-librarything*.json
-librarything*.tsv
-librarything*.xls*
+# LibraryThing exports
+librarything*

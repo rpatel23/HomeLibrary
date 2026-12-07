@@ -5,7 +5,7 @@ argument-hint: [title, or ISBN, or "title — author"]
 
 Add a new book to the HLS library: $ARGUMENTS
 
-Follow the workflow in `docs/conventions.md`. Specifically:
+Follow the workflow in `LIBRARY.md`. Specifically:
 
 1. **Read `data/books.csv`** and find the highest existing `id`. The new book gets
    the **next** number in sequence, zero-padded to 6 digits (`HLS-000007`).
