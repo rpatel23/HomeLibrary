@@ -14,8 +14,9 @@
 
 - **Author code** = first 3 letters of the author's surname, uppercase. The script
   derives this from the `author` column when the `cutter` column is blank.
-- For the rest of an HLS number's structure, see the HLS schedule — **not written
-  yet**, see [roadmap.md](roadmap.md).
+- The valid class numbers are defined by the **HLS schedule** — see
+  [schedule.md](schedule.md). `hls-labels` warns when a `books.csv` class isn't in
+  it.
 
 HLS is a custom fork of the Dewey Decimal Classification, adapted for a home
 library. The real DDC number from LibraryThing is the starting point for working out

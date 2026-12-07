@@ -12,6 +12,11 @@ dist/
 venv/
 env/
 
+# ---- Local environment ----
+# Machine-specific paths. .env.example is the committed template.
+.env
+.env.local
+
 # ---- Claude Code ----
 .claude/settings.local.json
 

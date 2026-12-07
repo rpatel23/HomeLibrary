@@ -54,7 +54,9 @@ On Windows, `uv` may not be on `PATH` in a shell that predates its install.
 
 ```
 data/books.csv      Master book list — the script's only input
-src/hls/labels.py   All the PDF drawing code (~235 lines, single module)
+src/hls/labels.py   All the PDF drawing code (single module)
+src/hls/schedule.py Loads the HLS class schedule from HLS_SCHEDULE_PATH
+.env                Machine-specific paths, gitignored (.env.example is committed)
 docs/               Conventions, workflow, printing, LibraryThing notes
 assets/seal.png     Seal artwork for ordering the stamp
 samples/            Committed sample output; print-alignment reference
@@ -95,6 +97,24 @@ changed and why.
 - Generated PDFs are gitignored; the two in `samples/` are the exception.
 - `data/new.csv` and `data/batch*.csv` are gitignored scratch files for per-batch
   printing.
+
+## The HLS schedule
+
+`src/hls/schedule.py` loads the class schedule from `HLS_SCHEDULE_PATH` in `.env`.
+The file lives in **another project** (MediaAnnex) and is deliberately not copied
+here.
+
+- **The schedule is optional.** `schedule.load()` returns `None` when the env var
+  isn't set. A fresh clone has no `.env`, so everything must still work without it.
+- **Class checking is advisory and must stay that way.** It warns on stderr before
+  any PDF is written, and never changes the exit code or blocks output. Raj may
+  classify a book ahead of the schedule, and a card needed today shouldn't be
+  blocked by a lint. Don't "improve" this into a hard failure without being asked.
+- **The schedule records no DDC numbers** — only `code`, `title`, `subcategories`.
+  It cannot map DDC to HLS, and HLS is a fork of DDC rather than a renaming, so
+  don't write code that assumes they correspond.
+
+See `docs/schedule.md`.
 
 ## Style
 

@@ -21,12 +21,15 @@ CSV columns: id,title,author,hls,cutter,ddc,location,added
 
 import argparse
 import csv
+import sys
 
 from reportlab.graphics.barcode import code128
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen import canvas
+
+from hls import schedule
 
 PAGE_W, PAGE_H = letter
 INK = (0.12, 0.12, 0.12)
@@ -241,6 +244,32 @@ def make_stickers(books, out, skip, with_barcode, guides):
     c.save()
 
 
+def check_classes(books):
+    """Warn about `hls` values that aren't real HLS classes.
+
+    Advisory only: a warning never stops the PDFs being written. Does nothing if
+    HLS_SCHEDULE_PATH isn't configured.
+    """
+    try:
+        sched = schedule.load()
+    except schedule.ScheduleError as e:
+        print(f"warning: could not check HLS classes: {e}", file=sys.stderr)
+        return
+    if sched is None:
+        return
+
+    unknown = sched.unknown(b.get("hls") for b in books)
+    if unknown:
+        print(
+            f"warning: {len(unknown)} HLS class(es) not in schedule {sched.version}: "
+            + ", ".join(unknown),
+            file=sys.stderr,
+        )
+        for b in books:
+            if (b.get("hls") or "").strip() in unknown:
+                print(f"  {b['id']}  {b['hls']}  {b['title'][:48]}", file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
@@ -254,6 +283,7 @@ def main():
     a = ap.parse_args()
     with open(a.csv, newline="", encoding="utf-8") as f:
         books = [r for r in csv.DictReader(f) if (r.get("id") or "").strip()]
+    check_classes(books)
     make_cards(books, a.cards)
     make_stickers(books, a.stickers, a.skip_stickers, a.sticker_barcode, a.guides)
     print(f"{len(books)} book(s) -> {a.cards}, {a.stickers}")

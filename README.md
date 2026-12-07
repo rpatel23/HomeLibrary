@@ -13,7 +13,8 @@ linked to a **LibraryThing** catalog.
 ## Quick start
 
 ```bash
-uv sync                                 # installs Python 3.12 + reportlab into .venv
+uv sync                                 # installs Python 3.12 + deps into .venv
+cp .env.example .env                    # then edit HLS_SCHEDULE_PATH for your machine
 uv run hls-labels data/books.csv        # writes hls-cards.pdf + hls-stickers.pdf
 ```
 
@@ -28,6 +29,7 @@ cardstock, four per sheet; stickers on Avery 5167 / 8167.
 | [docs/marking-books.md](docs/marking-books.md) | The ownership stamp and ink, ID sticker and card placement, shelving, which books not to mark |
 | [docs/catalog.md](docs/catalog.md) | LibraryThing field mapping and its known limitations |
 | [docs/printing.md](docs/printing.md) | `books.csv` columns, all CLI options, print settings and sticker alignment |
+| [docs/schedule.md](docs/schedule.md) | The HLS class schedule, `.env` setup and class checking |
 | [docs/roadmap.md](docs/roadmap.md) | Ideas not built yet |
 
 ## Repo layout
@@ -35,6 +37,7 @@ cardstock, four per sheet; stickers on Avery 5167 / 8167.
 ```
 data/books.csv      Master book list (the script's input)
 src/hls/labels.py   Card + sticker PDF generator
+src/hls/schedule.py Loads the HLS class schedule named by .env
 assets/seal.png     Seal artwork, for ordering the stamp
 samples/            Committed sample output, as a print-alignment reference
 ```

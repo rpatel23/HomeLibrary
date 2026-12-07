@@ -8,6 +8,7 @@ license = "MIT"
 authors = [{ name = "Raj Patel" }]
 keywords = ["home-library", "librarything", "dewey", "labels", "reportlab"]
 dependencies = [
+    "python-dotenv>=1.2.4",
     "reportlab>=3.6",
 ]
 

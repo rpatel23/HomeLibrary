@@ -2,13 +2,20 @@
 
 Nothing here is implemented. In rough order of usefulness:
 
-## HLS schedule file
+## DDC to HLS mapping
 
-Write down the HLS classes and their DDC equivalents, so the script can suggest an
-HLS number from LibraryThing's DDC number. This is the biggest gap: the HLS
-numbering rules aren't written down anywhere yet, which makes step 2 of the
-[new-book workflow](conventions.md#workflow-for-a-new-book) a manual judgement
-call every time.
+The HLS schedule now exists and is wired in — see [schedule.md](schedule.md) — but
+it records **only HLS codes and titles, no DDC equivalents**. So the script can tell
+you a class is wrong; it can't tell you which class is right.
+
+Mapping DDC to HLS is still manual, and that's the slow part of step 2 of the
+[new-book workflow](conventions.md#workflow-for-a-new-book). HLS is a *fork* of DDC,
+not a renaming of it, so the mapping can't be inferred: HLS 200 is "Spirituality and
+Cosmology" where DDC 200 is Religion, and HLS 0.7 has no 351–359 at all, so DDC 355
+(Military science) has no HLS equivalent at that level.
+
+Adding a `ddc` field to the schedule nodes would let `hls-labels` suggest a class
+from the DDC number LibraryThing already supplies.
 
 ## Audit report
 
