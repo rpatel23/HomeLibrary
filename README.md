@@ -25,23 +25,17 @@ cardstock, four per sheet; stickers on Avery 5167 / 8167.
 | Doc | What's in it |
 |---|---|
 | [docs/conventions.md](docs/conventions.md) | ID and call-number rules, and the **workflow for adding a new book** |
-| [docs/marking-books.md](docs/marking-books.md) | Ownership seal, ID sticker and card placement; shelving; which books not to mark |
+| [docs/marking-books.md](docs/marking-books.md) | The ownership stamp and ink, ID sticker and card placement, shelving, which books not to mark |
 | [docs/catalog.md](docs/catalog.md) | LibraryThing field mapping and its known limitations |
 | [docs/printing.md](docs/printing.md) | `books.csv` columns, all CLI options, print settings and sticker alignment |
 | [docs/roadmap.md](docs/roadmap.md) | Ideas not built yet |
-
-> **One open decision:** whether the ownership mark is an ink stamp or a blind
-> embosser is still unresolved — the two source documents disagreed. See
-> [docs/marking-books.md](docs/marking-books.md#-open-decision-stamp-or-embosser).
-> Settle it before marking any book.
 
 ## Repo layout
 
 ```
 data/books.csv      Master book list (the script's input)
 src/hls/labels.py   Card + sticker PDF generator
-docs/               Conventions, workflow, printing and LibraryThing notes
-assets/seal.png     Seal artwork, for ordering the stamp or embosser
+assets/seal.png     Seal artwork, for ordering the stamp
 samples/            Committed sample output, as a print-alignment reference
 ```
 

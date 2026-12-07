@@ -10,6 +10,32 @@ The deliverable is **ink on paper**. A change that looks fine in a diff can stil
 ruin a sheet of label stock, so correctness here means *the PDF still lands in the
 right place*, not just *the tests pass*.
 
+## How to work here
+
+**This is an interactive, closely-monitored workflow. I am watching each step.**
+
+**Ask instead of assuming.** When you hit a genuine ambiguity, stop and ask a
+clarifying question rather than picking a plausible default and carrying on. A wrong
+guess here gets stamped onto paper or printed onto a sheet of label stock, where it
+costs real money and can't be undone. Specifically, ask when:
+
+- an HLS class number isn't derivable from a DDC number you were given
+- the next key identifier isn't unambiguous from `data/books.csv`
+- you can't tell which books a batch is meant to cover
+- a change would alter the printed output and I haven't said that's intended
+- a doc records a decision and the request seems to cut against it
+
+Prefer one well-aimed question over a long list. Don't ask about things you can
+check — read the file, run the command, look at the git history first.
+
+**Don't silently resolve a documented decision.** `docs/` records settled choices
+and the reasoning. If something I ask conflicts with one, say so in a sentence and
+ask, rather than quietly changing the doc.
+
+**Report what actually happened.** If you generated PDFs, say whether you compared
+them. If you skipped a step, say which. Don't describe work as verified when it was
+only written.
+
 ## Commands
 
 ```bash
@@ -30,7 +56,7 @@ On Windows, `uv` may not be on `PATH` in a shell that predates its install.
 data/books.csv      Master book list — the script's only input
 src/hls/labels.py   All the PDF drawing code (~235 lines, single module)
 docs/               Conventions, workflow, printing, LibraryThing notes
-assets/seal.png     Seal artwork for ordering the stamp/embosser
+assets/seal.png     Seal artwork for ordering the stamp
 samples/            Committed sample output; print-alignment reference
 ```
 
@@ -80,10 +106,6 @@ Don't widen the lint config to "fix" that.
 
 Reference material lives in `docs/`, and `README.md` is a thin entry point that
 links to it. Put new prose in the right `docs/` file rather than growing the README.
-
-There is **one unresolved decision** flagged in
-`docs/marking-books.md`: ink stamp vs blind embosser for the ownership mark. Leave
-both options documented until the user picks one; don't quietly resolve it.
 
 ## Git
 
