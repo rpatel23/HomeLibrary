@@ -1,0 +1,39 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+
+# ---- Editors / OS ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- HLS generated output ----
+# Printable PDFs are regenerated from books.csv by make_labels.py.
+# The two sample outputs below are kept as a reference for print alignment.
+*.pdf
+!hls-cards.pdf
+!hls-stickers.pdf
+
+# ---- Per-batch book lists ----
+# books.csv is the master list and IS tracked.
+# Small per-batch CSVs (new.csv, batch3.csv, ...) are scratch files.
+new.csv
+batch*.csv
+
+# ---- LibraryThing exports ----
+librarything*.json
+librarything*.tsv
+librarything*.xls*
