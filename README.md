@@ -166,7 +166,12 @@ uv run hls-labels new.csv --cards batch3-cards.pdf --stickers batch3-stickers.pd
 `hls-labels` is an alias for the script, so `uv run make_labels.py books.csv` works too.
 With a plain pip venv activated, use `python3 make_labels.py books.csv`.
 
-Lint the script with `uv run ruff check .`.
+Lint and format the script with:
+
+```bash
+uv run ruff check .      # or --fix
+uv run ruff format .
+```
 
 Tip: keep the master list in `books.csv`, and put only new books in a small CSV (e.g. `new.csv`) to print each batch.
 

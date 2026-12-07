@@ -18,20 +18,24 @@ CSV columns: id,title,author,hls,cutter,ddc,location,added
   cutter  Author code; defaults to the first 3 letters of the surname
   location, added   Optional; left as a write-in line on the card when blank
 """
-import argparse, csv
+
+import argparse
+import csv
+
+from reportlab.graphics.barcode import code128
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen import canvas
-from reportlab.graphics.barcode import code128
 
 PAGE_W, PAGE_H = letter
 INK = (0.12, 0.12, 0.12)
 MUTED = (0.45, 0.45, 0.45)
 RULE = (0.78, 0.78, 0.78)
 
-STICKER = dict(name="Avery 5167", cols=4, rows=20, w=1.75, h=0.5,
-               left=0.30, top=0.50, hpitch=2.05, vpitch=0.5)
+STICKER = dict(
+    name="Avery 5167", cols=4, rows=20, w=1.75, h=0.5, left=0.30, top=0.50, hpitch=2.05, vpitch=0.5
+)
 
 
 def cutter_for(b):
@@ -66,18 +70,23 @@ def draw_card(c, ox, oy, b):
     W = R - L
     y = oy + CARD_H - m
 
-    def col(rgb): c.setFillColorRGB(*rgb)
+    def col(rgb):
+        c.setFillColorRGB(*rgb)
 
     # Header: system name + key identifier
     prefix, num = split_id(b["id"])
-    col(MUTED); c.setFont("Helvetica", 7)
+    col(MUTED)
+    c.setFont("Helvetica", 7)
     c.drawString(L, y - 7, "HOME LIBRARY SYSTEM")
-    col(INK); c.setFont("Helvetica-Bold", 22)
+    col(INK)
+    c.setFont("Helvetica-Bold", 22)
     c.drawRightString(R, y - 20, num)
     c.setFont("Helvetica", 11)
     c.drawRightString(R - c.stringWidth(num, "Helvetica-Bold", 22) - 4, y - 20, prefix)
     y -= 30
-    c.setStrokeColorRGB(*INK); c.setLineWidth(1.2); c.line(L, y, R, y)
+    c.setStrokeColorRGB(*INK)
+    c.setLineWidth(1.2)
+    c.line(L, y, R, y)
 
     # Title + author
     y -= 24
@@ -85,10 +94,12 @@ def draw_card(c, ox, oy, b):
     tsize = 17
     lines = simpleSplit(b["title"], "Times-Bold", tsize, W)
     if len(lines) > 3:
-        tsize = 14; lines = simpleSplit(b["title"], "Times-Bold", tsize, W)[:3]
+        tsize = 14
+        lines = simpleSplit(b["title"], "Times-Bold", tsize, W)[:3]
     c.setFont("Times-Bold", tsize)
     for ln in lines:
-        c.drawString(L, y, ln); y -= tsize * 1.15
+        c.drawString(L, y, ln)
+        y -= tsize * 1.15
     y -= 1
     c.setFont("Times-Italic", 12)
     c.drawString(L, y, b["author"][:60])
@@ -96,14 +107,17 @@ def draw_card(c, ox, oy, b):
 
     # Classification block
     box_h = 0.72 * inch
-    c.setStrokeColorRGB(*RULE); c.setLineWidth(0.6)
+    c.setStrokeColorRGB(*RULE)
+    c.setLineWidth(0.6)
     c.roundRect(L, y - box_h, W, box_h, 5, stroke=1, fill=0)
     mid = L + W * 0.55
     c.line(mid, y - box_h + 8, mid, y - 8)
-    col(MUTED); c.setFont("Helvetica", 6.5)
+    col(MUTED)
+    c.setFont("Helvetica", 6.5)
     c.drawString(L + 10, y - 13, "HLS CALL NUMBER")
     c.drawString(mid + 10, y - 13, "DDC")
-    col(INK); c.setFont("Helvetica-Bold", 20)
+    col(INK)
+    c.setFont("Helvetica-Bold", 20)
     c.drawString(L + 10, y - 38, f"{b['hls']}  {cutter_for(b)}")
     ddc = b.get("ddc") or "—"
     s = fit(c, ddc, "Helvetica", 12, R - mid - 18)
@@ -113,12 +127,15 @@ def draw_card(c, ox, oy, b):
 
     # Location / added
     def field(label, value, x, w):
-        col(MUTED); c.setFont("Helvetica", 6.5)
+        col(MUTED)
+        c.setFont("Helvetica", 6.5)
         c.drawString(x, y + 12, label)
-        c.setStrokeColorRGB(*RULE); c.setLineWidth(0.6)
+        c.setStrokeColorRGB(*RULE)
+        c.setLineWidth(0.6)
         c.line(x, y - 3, x + w, y - 3)
         if value:
-            col(INK); c.setFont("Helvetica", 10)
+            col(INK)
+            c.setFont("Helvetica", 10)
             c.drawString(x, y, fit_str(value, w))
 
     def fit_str(v, w):
@@ -133,19 +150,23 @@ def draw_card(c, ox, oy, b):
     y -= 28
 
     # Notes lines
-    col(MUTED); c.setFont("Helvetica", 6.5)
+    col(MUTED)
+    c.setFont("Helvetica", 6.5)
     c.drawString(L, y, "NOTES")
     barcode_top = oy + m + 0.55 * inch
-    c.setStrokeColorRGB(*RULE); c.setLineWidth(0.5)
+    c.setStrokeColorRGB(*RULE)
+    c.setLineWidth(0.5)
     ly = y - 18
     while ly > barcode_top + 6:
-        c.line(L, ly, R, ly); ly -= 18
+        c.line(L, ly, R, ly)
+        ly -= 18
 
     # Barcode footer
     col(INK)
     bc = code128.Code128(b["id"], barHeight=0.38 * inch, barWidth=0.012 * inch)
     bc.drawOn(c, L - bc.lquiet, oy + m + 0.1 * inch)
-    col(MUTED); c.setFont("Courier", 7.5)
+    col(MUTED)
+    c.setFont("Courier", 7.5)
     c.drawString(L, oy + m - 1, b["id"])
     c.setFont("Helvetica", 6.5)
     c.drawRightString(R, oy + m - 1, "Please return to its shelf")
@@ -156,10 +177,12 @@ def make_cards(books, out):
     c.setTitle("HLS info cards")
     slots = [(0, CARD_H), (CARD_W, CARD_H), (0, 0), (CARD_W, 0)]
     for i in range(0, len(books), 4):
-        for b, (x, y) in zip(books[i:i + 4], slots):
+        for b, (x, y) in zip(books[i : i + 4], slots, strict=False):
             draw_card(c, x, y, b)
         # cut guides: centre cross + edge ticks
-        c.setStrokeColorRGB(*RULE); c.setLineWidth(0.4); c.setDash(3, 4)
+        c.setStrokeColorRGB(*RULE)
+        c.setLineWidth(0.4)
+        c.setDash(3, 4)
         c.line(CARD_W, 0, CARD_W, PAGE_H)
         c.line(0, CARD_H, PAGE_W, CARD_H)
         c.setDash()
@@ -171,8 +194,10 @@ def make_cards(books, out):
 def sticker_cells(t):
     for r in range(t["rows"]):
         for col_ in range(t["cols"]):
-            yield ((t["left"] + col_ * t["hpitch"]) * inch,
-                   PAGE_H - (t["top"] + r * t["vpitch"] + t["h"]) * inch)
+            yield (
+                (t["left"] + col_ * t["hpitch"]) * inch,
+                PAGE_H - (t["top"] + r * t["vpitch"] + t["h"]) * inch,
+            )
 
 
 def draw_sticker(c, x, y, b, t, with_barcode):
@@ -188,8 +213,10 @@ def draw_sticker(c, x, y, b, t, with_barcode):
         pw = c.stringWidth(prefix + " ", "Helvetica", 9)
         nw = c.stringWidth(num, "Helvetica-Bold", 14)
         sx = x + (w - pw - nw) / 2
-        c.setFont("Helvetica", 9); c.drawString(sx, y + h / 2 - 4, prefix + " ")
-        c.setFont("Helvetica-Bold", 14); c.drawString(sx + pw, y + h / 2 - 5, num)
+        c.setFont("Helvetica", 9)
+        c.drawString(sx, y + h / 2 - 4, prefix + " ")
+        c.setFont("Helvetica-Bold", 14)
+        c.drawString(sx + pw, y + h / 2 - 5, num)
 
 
 def make_stickers(books, out, skip, with_barcode, guides):
@@ -200,8 +227,9 @@ def make_stickers(books, out, skip, with_barcode, guides):
     i, start = 0, skip
     while i < len(books):
         if guides:
-            c.setStrokeColorRGB(*RULE); c.setLineWidth(0.3)
-            for (x, y) in slots:
+            c.setStrokeColorRGB(*RULE)
+            c.setLineWidth(0.3)
+            for x, y in slots:
                 c.roundRect(x, y, t["w"] * inch, t["h"] * inch, 4, stroke=1, fill=0)
         for s in range(start, len(slots)):
             if i >= len(books):
@@ -218,7 +246,9 @@ def main():
     ap.add_argument("csv")
     ap.add_argument("--cards", default="hls-cards.pdf")
     ap.add_argument("--stickers", default="hls-stickers.pdf")
-    ap.add_argument("--skip-stickers", type=int, default=0, help="sticker slots already used on first sheet")
+    ap.add_argument(
+        "--skip-stickers", type=int, default=0, help="sticker slots already used on first sheet"
+    )
     ap.add_argument("--sticker-barcode", action="store_true")
     ap.add_argument("--guides", action="store_true")
     a = ap.parse_args()
