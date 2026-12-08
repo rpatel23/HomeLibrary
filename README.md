@@ -37,7 +37,7 @@ uv run hls-add --isbn 9780394720241 --hls 961         # lookup fills the rest, a
 uv run hls-add --title … --author "Caro, Robert A." --hls 961 --dry-run
 ```
 
-`hls-add` reads the whole file to derive the identifier — the copy number counts
+`hls-add` reads the whole file to derive the identifier — the sequence number counts
 within a class and author code — then validates and appends. It prints the row
 exactly as written, and `--dry-run` prints it without writing.
 
@@ -81,10 +81,10 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 
 | Column | Req | Example | Notes |
 |---|---|---|---|
-| `id` | ✓ | `HLS 961-CAR-01` | Key identifier: class, author code, copy number |
+| `id` | ✓ | `HLS 961-CAR-01` | Key identifier: class, author code, sequence number |
 | `title` | ✓ | `Slaughterhouse-Five` | Short form; this is what prints |
 | `full_title` | | `Slaughterhouse-Five, or The Children's Crusade…` | With subtitles, for the catalogue; never printed |
-| `author` | ✓ | `Vonnegut, Kurt` | "Surname, Forename" |
+| `author` | ✓ | `Vonnegut, Kurt` | "Surname, Forename". Romanised — only cp1252 prints |
 | `hls` | ✓ | `813` | HLS class |
 | `cutter` | | `VON` | Author code; defaults to first 3 letters of surname |
 | `ddc` | | `813.087621` | Real Dewey number, from the ISBN lookup |
@@ -141,6 +141,19 @@ The last two catch the weak spot of a composite identifier: because it embeds th
 class and author code, editing those columns leaves the identifier describing a book
 it no longer matches — while it's already stuck inside the physical copy. Legacy
 `HLS-000001` rows are tolerated and skipped by these two checks.
+
+And it checks that the text can actually be printed:
+
+```
+warning: HLS 835.2-TOL-03 has characters in `author` that cannot be printed and
+will come out as garbage: Т о л с т й Л е в
+  romanise the name
+```
+
+The card's fonts are WinAnsi, so anything outside cp1252 draws as a row of `n` — and
+the barcode encodes the same garbage. Open Library hands back Cyrillic and diacritics
+(`Andreĭ`) routinely, so this is the check that stops a sheet printing wrong while
+looking fine. `full_title` is exempt; it is never printed.
 
 All of these are **advisory** — they never block printing or change the exit code,
 since you may be classifying a book ahead of the schedule. But a warning is nearly

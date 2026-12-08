@@ -55,12 +55,12 @@ dry run.
 uv run hls-add --isbn … --hls … --location … --dry-run
 ```
 
-This derives the identifier — the copy number counts within that class and author
+This derives the identifier — the sequence number counts within that class and author
 code — validates the row, prints the schedule's title for the class, and writes
 nothing. Show me that line and the identifier's three parts. Re-run without
 `--dry-run` once I confirm.
 
-Don't hand-edit `data/books.csv` for an ordinary add; `hls-add` exists so the copy
+Don't hand-edit `data/books.csv` for an ordinary add; `hls-add` exists so the sequence
 number is never guessed. Never delete or renumber a row.
 
 Note `--interactive` exists for me to run in my own terminal — you can't drive it,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add a book to data/books.csv — derives the identifier, validates, appends.
 
-The identifier is `HLS <class>-<cutter>-<copy>`, and the copy number counts
+The identifier is `HLS <class>-<cutter>-<seq>`, and the sequence number counts
 within that class and author code, so it can only be computed by reading the
 whole file. That's the part worth scripting; the judgement calls aren't.
 
@@ -22,7 +22,7 @@ import io
 import sys
 from pathlib import Path
 
-from hls import lookup, schedule
+from hls import lookup, schedule, utf8_console
 from hls.labels import cutter_for, parse_id
 
 CSV_PATH = Path("data/books.csv")
@@ -57,8 +57,11 @@ def read_rows(path):
         return list(r), list(r.fieldnames or COLUMNS)
 
 
-def next_copy(rows, cls, cutter):
-    """Next 2-digit copy number within this class and author code.
+def next_seq(rows, cls, cutter):
+    """Next 2-digit sequence number within this class and author code.
+
+    A sequence, not a copy count: a different work by the same author takes the
+    next number in the same bucket.
 
     Counts every row present, retired ones included — the numbers are never
     reused, which is why rows must never be deleted.
@@ -72,7 +75,7 @@ def next_copy(rows, cls, cutter):
 
 
 def build_id(rows, cls, cutter):
-    return f"HLS {cls}-{cutter.upper()}-{next_copy(rows, cls, cutter)}"
+    return f"HLS {cls}-{cutter.upper()}-{next_seq(rows, cls, cutter)}"
 
 
 def class_title(cls):
@@ -107,6 +110,16 @@ def build_row(rows, values):
 
     cls = row["hls"]
     cutter = row["cutter"].upper() or cutter_for(row)
+    # The cutter goes into the identifier, onto a sticker and into that sticker's
+    # barcode, permanently. A non-ASCII one prints as garbage without raising, so
+    # this is refused here rather than warned about later — unlike the print-time
+    # checks, there is nothing to salvage once it's on the shelf.
+    if not (cutter.isascii() and cutter.isalpha()):
+        raise AddError(
+            f"author code {cutter!r} must be ASCII letters; it is printed and "
+            f"encoded in the sticker's barcode. Romanise {row['author']!r}, or "
+            f"pass --cutter with an A-Z code."
+        )
     row["cutter"] = row["cutter"].upper()  # stays blank unless it overrides the default
     row["id"] = build_id(rows, cls, cutter)
     return row
@@ -218,6 +231,7 @@ def interactive(rows):
 
 
 def main():
+    utf8_console()  # the row preview can hold characters cp1252 lacks
     ap = argparse.ArgumentParser(description="Add a book to data/books.csv.")
     ap.add_argument("--interactive", "-i", action="store_true", help="prompt for each field")
     ap.add_argument("--csv", default=str(CSV_PATH), help=f"default {CSV_PATH}")

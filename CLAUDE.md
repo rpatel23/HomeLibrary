@@ -86,9 +86,9 @@ out byte-identical. If output *should* change, say what and why.
 ## Things that bite
 
 - **Key identifiers are never reused**, even when a book leaves. Don't renumber
-  `data/books.csv`, and **never delete a row** — the copy number is derived from the
+  `data/books.csv`, and **never delete a row** — the sequence number is derived from the
   rows present, so deleting one frees its identifier for silent reuse.
-- **The identifier is `HLS <class>-<cutter>-<copy>`** and embeds mutable data. Changing
+- **The identifier is `HLS <class>-<cutter>-<seq>`** and embeds mutable data. Changing
   a book's `hls` or `cutter` column invalidates an identifier that is already on a
   card and on a sticker inside the book. `check_ids()` warns about the drift; it does
   not fix it, and fixing it means reprinting. Say so before you change either column
@@ -96,13 +96,20 @@ out byte-identical. If output *should* change, say what and why.
 - **Lookup records are not authoritative.** Open Library is user-edited; some entries
   carry the wrong author or a placeholder title. Show what came back and let the user
   confirm it before it reaches a card.
+- **Only cp1252 text can be printed.** reportlab's standard fonts use WinAnsi, so a
+  Cyrillic author draws as a row of `n` and a Code128 of it encodes that garbage —
+  with no error raised. Open Library returns Cyrillic and transliterations with
+  diacritics (`Andreĭ`) routinely, so romanise a name before it reaches a row.
+  `hls-add` refuses a non-ASCII author code outright, because it would be stamped
+  into an identifier and a barcode; `check_text()` warns about the rest at print
+  time.
 - **Coordinates are points from the bottom-left** (reportlab's origin). Use the
   imported `inch`, not raw point values.
 - **`.gitattributes` must keep marking `*.pdf` and `*.png` binary.** `core.autocrlf`
   is on here, and without it git corrupts `assets/seal.png`.
-- **Checking is advisory and must stay that way.** `check_classes()` and
-  `check_ids()` warn on stderr before any PDF is written, never changing the exit
-  code or blocking output. Classifying a book ahead of the schedule is legitimate.
+- **Checking is advisory and must stay that way.** `check_classes()`,
+  `check_ids()` and `check_text()` warn on stderr before any PDF is written, never
+  changing the exit code or blocking output. Classifying a book ahead of the schedule is legitimate.
   Don't turn either into a hard failure unless asked.
 - **The schedule holds no DDC numbers** — only `code`, `title`, `subcategories`. It
   can't map DDC to HLS, and HLS is a fork of DDC rather than a renaming, so don't

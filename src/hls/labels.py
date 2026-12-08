@@ -17,7 +17,7 @@ Usage
 
 CSV columns: id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,
              publisher,published,location,added
-  id         Key identifier, e.g. HLS 961-CAR-01 — class, author code, copy number
+  id         Key identifier, e.g. HLS 961-CAR-01 — class, author code, sequence number
   title      Short form; the one that prints. full_title is catalogue-only.
   cutter     Author code; defaults to the first 3 letters of the surname
   printed    Year of this copy; goes with isbn, edition and publisher
@@ -37,7 +37,7 @@ from reportlab.lib.units import inch
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen import canvas
 
-from hls import schedule
+from hls import schedule, utf8_console
 
 PAGE_W, PAGE_H = letter
 INK = (0.12, 0.12, 0.12)
@@ -388,7 +388,52 @@ def check_ids(books):
             )
 
 
+def unrenderable(s):
+    """The characters in `s` that the PDF's fonts cannot draw.
+
+    reportlab's standard fonts use WinAnsiEncoding — cp1252. Anything outside it
+    is drawn as a substitute glyph with no error raised: a Cyrillic author comes
+    out as a row of 'n', and a Code128 of the same text encodes that garbage.
+    The sheet prints, looks wrong, and nothing told you.
+    """
+    bad = []
+    for ch in s:
+        try:
+            ch.encode("cp1252")
+        except UnicodeEncodeError:
+            if ch not in bad:
+                bad.append(ch)
+    return bad
+
+
+def check_text(books):
+    """Warn about text that won't survive the PDF's encoding.
+
+    Only the fields that actually reach paper: a full title kept for the
+    catalogue can hold anything. Advisory, like the other checks — romanising a
+    name is the user's call, not something to guess at.
+    """
+    for b in books:
+        for field in ("id", "title", "author", "hls", "ddc", "location"):
+            bad = unrenderable(b.get(field) or "")
+            if bad:
+                print(
+                    f"warning: {b['id']} has characters in `{field}` that cannot be "
+                    f"printed and will come out as garbage: {' '.join(bad)}",
+                    file=sys.stderr,
+                )
+                if field == "id":
+                    print(
+                        "  this is encoded in the sticker's barcode too; set `cutter` "
+                        "to an A-Z code and reprint",
+                        file=sys.stderr,
+                    )
+                elif field == "author":
+                    print("  romanise the name", file=sys.stderr)
+
+
 def main():
+    utf8_console()  # warnings print book titles; cp1252 can't hold all of them
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
     ap.add_argument("--cards", default="hls-cards.pdf")
@@ -412,6 +457,7 @@ def main():
     # Checks run over the whole file: a duplicate id two batches back still matters.
     check_classes(books)
     check_ids(books)
+    check_text(books)
 
     if a.id:
         wanted = {i.strip().upper() for i in a.id}

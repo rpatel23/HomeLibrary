@@ -26,6 +26,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from hls import utf8_console
+
 UA = "HomeLibraryScript/0.1 (local book cataloguing utility)"
 TIMEOUT = 15
 
@@ -255,6 +257,7 @@ def _show(rec):
 
 
 def main():
+    utf8_console()
     ap = argparse.ArgumentParser(description="Look up book metadata by ISBN or title.")
     ap.add_argument("query", help="an ISBN, or words to search for")
     ap.add_argument("--json", action="store_true", help="machine-readable output")

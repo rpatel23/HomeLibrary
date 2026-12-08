@@ -5,22 +5,23 @@ How books are numbered, marked and shelved. For running the label printer, see
 
 ## Numbering
 
-**Key identifier:** `HLS <class>-<author code>-<copy>` — `HLS 961-CAR-01`.
+**Key identifier:** `HLS <class>-<author code>-<seq>` — `HLS 961-CAR-01`.
 
 | Part | Example | From |
 |---|---|---|
 | class | `961` | the `hls` column; 3 digits, optionally 1–3 decimals (`958.2`, `770.161`) |
 | author code | `CAR` | first 3 letters of the surname, uppercase |
-| copy | `01` | 2 digits, counted **within that class and author code** |
+| sequence | `01` | 2 digits, counted **within that class and author code** |
 
 - Never reuse a triple, even after a book leaves the library.
-- **Never delete a row.** The copy number is derived from the rows present, so
+- **Never delete a row.** The sequence number is derived from the rows present, so
   deleting the last `961-CAR-xx` row makes the next book silently reuse its
   identifier. Retire a book by marking it, not by removing it.
 - Each physical copy gets its own, including duplicates.
-- The copy number separates *any* two books sharing a class and author code, not
-  just copies of one work — a second author whose surname also starts `CAR` takes
-  the next number in that bucket.
+- **It is a sequence, not a copy count.** It separates *any* two books sharing a
+  class and author code: a different work by the same author (`835.2-TOL-01` is
+  *Anna Karenina*, `835.2-TOL-02` is *Resurrection*), or a second author whose
+  surname also starts `CAR`. Don't read two numbers in one bucket as duplicates.
 
 The separators matter: class codes are variable length, so `HLS 9712…` could not be
 read back unambiguously. Keep the space after `HLS` and the hyphens between parts.
@@ -32,7 +33,7 @@ on a card and stuck inside the book. `hls-labels` warns when they drift apart (s
 the card, so prefer to classify once, carefully.
 
 **Call number:** `<HLS class> <author code>`, e.g. `810 VON` — the same first two
-parts, without the copy number. The script derives the author code when the `cutter`
+parts, without the sequence number. The script derives the author code when the `cutter`
 column is blank.
 
 HLS is a **fork** of the Dewey Decimal Classification, not a renaming of it — HLS 200
@@ -91,6 +92,19 @@ stays the same across every copy you might own.
 Open Library's first-publication year is **the least reliable field either service
 returns.** It gives 1956 for Slaughterhouse-Five, published 1969. Treat it as a
 suggestion to check, never as something to write unseen.
+
+### Romanise names
+
+Author names come back in Cyrillic (`Достоевский, Фёдор Михайлович`) or in
+transliterations carrying diacritics (`Andreĭ Platonovich Platonov`). **Neither can
+be printed.** The card's fonts are WinAnsi, so anything outside cp1252 draws as a row
+of `n`, and the sticker's barcode encodes the same garbage — silently, with the sheet
+coming out of the printer looking fine until you read it.
+
+So romanise before the name reaches a row. `hls-add` refuses an author code that
+isn't ASCII letters, since that code goes into the identifier permanently;
+`hls-labels` warns about any remaining unprintable text in `id`, `title`, `author`,
+`hls`, `ddc` or `location`. `full_title` is exempt — it is never printed.
 
 Records are **not** authoritative. Open Library is user-edited and some entries carry
 the wrong author or a placeholder title, so confirm what comes back before it reaches
@@ -181,7 +195,7 @@ the lookup already returns.
 a location outside its bookcase's range.
 
 **Retired column** — a book that leaves the library still has to keep its row, or its
-copy number gets reused. A `retired` date column, blank for active books, would let
+sequence number gets reused. A `retired` date column, blank for active books, would let
 `hls-labels` skip it while the number stays claimed.
 
 **Shelf-edge labels** showing each shelf's HLS range.
