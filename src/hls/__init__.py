@@ -1,7 +1,7 @@
 """HLS — Home Library System.
 
-Printing support for a physical home library catalogued in LibraryThing.
-See README.md to run it, LIBRARY.md for the library conventions.
+Cataloguing and printing support for a physical home library. `data/books.csv` is
+the catalog of record. See README.md to run it, LIBRARY.md for the conventions.
 """
 
 __version__ = "0.1.0"

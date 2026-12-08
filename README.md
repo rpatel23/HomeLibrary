@@ -1,10 +1,12 @@
 # HLS — Home Library System
 
-A local utility that prints **info cards** and **ID stickers** for the books in a
-physical home library catalogued in [LibraryThing](https://www.librarything.com).
+A local utility that catalogues a physical home library and prints its **info cards**
+and **ID stickers**.
 
-Each book gets a key identifier (`HLS-000001`), an HLS call number (`810 VON`) and a
-location. LibraryThing is the catalog of record; this repo just prints the paper.
+Each book gets a key identifier (`HLS 961-CAR-01`), an HLS call number (`961 CAR`)
+and a location. **`data/books.csv` is the catalog of record** — a flat, diffable file
+under git, with the history of every book that entered the library. The only outside
+service used is an ISBN lookup, to save typing titles and dates by hand.
 
 **[LIBRARY.md](LIBRARY.md)** covers the numbering, marking and shelving conventions,
 and the workflow for adding a book.
@@ -25,17 +27,53 @@ Forward slashes, and quote it — the filename contains a space. `.env` is gitig
 
 ## Usage
 
+### Adding a book
+
 ```bash
-uv run hls-labels data/books.csv                      # cards + stickers
+uv run hls-add --interactive                          # prompts through every field
+uv run hls-lookup 9780394720241                       # ISBN -> title, author, year, DDC
+uv run hls-lookup "power broker caro"                 # title search, lists candidates
+uv run hls-add --isbn 9780394720241 --hls 961         # lookup fills the rest, appends
+uv run hls-add --title … --author "Caro, Robert A." --hls 961 --dry-run
+```
+
+`hls-add` reads the whole file to derive the identifier — the copy number counts
+within a class and author code — then validates and appends. It prints the row
+exactly as written, and `--dry-run` prints it without writing.
+
+`--interactive` needs a real terminal; it can't be driven by another program.
+
+The HLS class is never guessed: `hls-add` prints the schedule's title for the class
+you give (`961 = Modern American history`) so a typo is obvious, and warns if the
+class isn't in the schedule — without refusing, since you may be classifying ahead
+of it.
+
+### Printing
+
+```bash
+uv run hls-labels data/books.csv --recent 3           # the 3 most recently added
+uv run hls-labels data/books.csv --id "HLS 961-CAR-01"  # one named book; repeatable
+uv run hls-labels data/books.csv                      # the whole library
 uv run hls-labels data/books.csv --skip-stickers 12   # start at label 13 of a part-used sheet
 uv run hls-labels data/books.csv --sticker-barcode    # tiny barcode on each sticker
 uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
-uv run hls-labels data/new.csv --cards b3-cards.pdf --stickers b3-stickers.pdf
 ```
 
 Writes `hls-cards.pdf` and `hls-stickers.pdf` to the current directory, both
-gitignored. Keep the master list in `data/books.csv` and put each new batch in a
-scratch file like `data/new.csv` (also gitignored).
+gitignored.
+
+**Everything lives in `data/books.csv`** — there are no scratch or per-batch files.
+To print just what you've added, select it:
+
+- `--recent N` takes the N most recently added, newest first, ordered by `added`.
+- `--id ID` takes named books; pass it more than once for several.
+
+`added` is an ISO 8601 timestamp (`2026-12-07T22:21:02`) so same-day additions still
+order correctly and `--recent` can isolate a batch. Older date-only values sort fine
+against it, and the card prints just the date either way.
+
+The class and identifier checks always run over the **whole** file, not the selection
+— a duplicate identifier added two batches ago still matters.
 
 ## books.csv
 
@@ -43,14 +81,22 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 
 | Column | Req | Example | Notes |
 |---|---|---|---|
-| `id` | ✓ | `HLS-000001` | Key identifier |
-| `title` | ✓ | `Slaughterhouse-Five` | |
+| `id` | ✓ | `HLS 961-CAR-01` | Key identifier: class, author code, copy number |
+| `title` | ✓ | `Slaughterhouse-Five` | Short form; this is what prints |
+| `full_title` | | `Slaughterhouse-Five, or The Children's Crusade…` | With subtitles, for the catalogue; never printed |
 | `author` | ✓ | `Vonnegut, Kurt` | "Surname, Forename" |
-| `hls` | ✓ | `810` | HLS class |
+| `hls` | ✓ | `813` | HLS class |
 | `cutter` | | `VON` | Author code; defaults to first 3 letters of surname |
-| `ddc` | | `813.087621` | From LibraryThing |
+| `ddc` | | `813.087621` | Real Dewey number, from the ISBN lookup |
+| `isbn` | | `9780394720241` | Of the copy on the shelf; re-runs a lookup later |
+| `year` | | `1975` | Publication year of that copy |
+| `edition` | | `Vintage pbk` | Printing or edition, where it matters |
+| `publisher` | | `Vintage Books` | |
 | `location` | | `Study – Case B` | Blank leaves a write-in line on the card |
-| `added` | | `2026-11-13` | Blank leaves a write-in line |
+| `added` | | `2026-12-07T22:21:02` | ISO 8601 timestamp; drives `--recent`. Card shows the date only |
+
+Only `id`, `title`, `author` and `hls` are needed to print. The rest is catalogue
+detail, which matters now that this file is the record rather than a print queue.
 
 ## Printing
 
@@ -76,14 +122,29 @@ When configured, `hls-labels` checks every `hls` value *before* writing any PDF:
 
 ```
 warning: 2 HLS class(es) not in schedule 0.7: 8100, 999
-  HLS-000011  8100  Typo'd Class
-  HLS-000012  999  Another Typo
+  HLS 8100-TYP-01  8100  Typo'd Class
+  HLS 999-ANO-01   999   Another Typo
 ```
 
-The check is **advisory** — it never blocks printing or changes the exit code, since
-you may be classifying a book ahead of the schedule. But a warning is nearly always
-a typo. If `HLS_SCHEDULE_PATH` is unset the check is skipped silently; if it's set
-but broken you get a warning naming the problem.
+It also checks the identifiers themselves, which needs no schedule:
+
+```
+warning: HLS 961-CAR-01 used by 2 rows:
+  The Power Broker
+  Working
+warning: HLS 810-VON-01 says class 810 but the hls column says 961 (Drifted Class)
+warning: HLS 810-VON-02 says author code VON but the row derives SMI (Drifted Cutter)
+```
+
+The last two catch the weak spot of a composite identifier: because it embeds the
+class and author code, editing those columns leaves the identifier describing a book
+it no longer matches — while it's already stuck inside the physical copy. Legacy
+`HLS-000001` rows are tolerated and skipped by these two checks.
+
+All of these are **advisory** — they never block printing or change the exit code,
+since you may be classifying a book ahead of the schedule. But a warning is nearly
+always a typo. If `HLS_SCHEDULE_PATH` is unset the class check is skipped silently;
+if it's set but broken you get a warning naming the problem.
 
 It records **no DDC numbers**, so it can say a class is wrong but not which is right.
 

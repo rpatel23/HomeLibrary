@@ -10,6 +10,8 @@ dependencies = [
 
 [project.scripts]
 hls-labels = "hls.labels:main"
+hls-lookup = "hls.lookup:main"
+hls-add = "hls.add:main"
 
 [dependency-groups]
 dev = ["ruff>=0.6"]

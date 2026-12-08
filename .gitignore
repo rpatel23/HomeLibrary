@@ -12,10 +12,5 @@ __pycache__/
 .idea/
 .vscode/
 
-# Generated output and per-batch scratch lists
+# Generated output
 *.pdf
-data/new.csv
-data/batch*.csv
-
-# LibraryThing exports
-librarything*

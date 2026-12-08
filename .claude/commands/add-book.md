@@ -1,39 +1,82 @@
 ---
-description: Add a book to data/books.csv following the HLS conventions, then print its card and sticker
-argument-hint: [title, or ISBN, or "title — author"]
+description: Look a book up, resolve anything ambiguous in one pass, add it to data/books.csv, then print its card and sticker
+argument-hint: [ISBN, or title, or "title — author"]
 ---
 
 Add a new book to the HLS library: $ARGUMENTS
 
-Follow the workflow in `LIBRARY.md`. Specifically:
+`data/books.csv` is the catalog of record. The scripts do the mechanical work; ask me
+only about things they can't decide.
 
-1. **Read `data/books.csv`** and find the highest existing `id`. The new book gets
-   the **next** number in sequence, zero-padded to 6 digits (`HLS-000007`).
-   Never reuse a retired number, and never renumber existing rows.
+## 1. Look it up — don't ask me what a script can fetch
 
-2. **Work out the HLS class.** If I gave you a DDC number, derive the HLS class from
-   it (e.g. DDC 813.087621 → HLS 810). If you don't have a DDC number, ask me for
-   it rather than guessing — the number ends up stamped on a physical card.
+```
+uv run hls-lookup $ARGUMENTS
+```
 
-3. **Derive the author code** as the first 3 letters of the surname, uppercase. Only
-   fill the `cutter` column if it differs from that default; the script computes it
-   otherwise.
+- **An ISBN** returns one edition record: title, author, year, publisher, DDC.
+- **A title** returns candidates; pick one if it's unambiguous, otherwise include the
+  choice in the single question below. Then re-run with that copy's ISBN, because
+  title search reports work-level data spanning every edition.
+- **Nothing found, or a lookup failure** — these are reported differently. Say which
+  happened; don't present a failure as "not in the catalogue".
 
-4. **Append the row** to `data/books.csv`. Use "Surname, Forename" for `author`, and
-   quote any field containing a comma. `added` is today's date in `YYYY-MM-DD`.
-   Leave `location` blank if I haven't told you where it's shelved — the card prints
-   a write-in line for it.
+Open Library is user-edited: some records have the wrong author or a placeholder
+title. Sanity-check what comes back against what I asked for.
 
-5. **Confirm the row with me before printing.** Show me the row you added.
+## 2. Work out the HLS class
 
-6. **Print just this book**, not the whole library — write a one-row CSV to
-   `data/new.csv` and run:
+Derive it from the DDC number the lookup returned. **Don't transfer the number
+across mechanically** — HLS is a fork of Dewey, not a renaming. DDC 974.7 is New York
+history, but HLS 974 is post-independence India.
 
-   ```
-   uv run hls-labels data/new.csv
-   ```
+Check the class exists in the schedule, and note what it's called. If the DDC maps to
+no sensible HLS class, or two are defensible, that goes in the question below.
 
-   Then remind me to print at **100% / Actual size**, and to check which sticker
-   slots are already used on the sheet (`--skip-stickers N`).
+## 3. Ask me once, with everything unresolved
 
-Do not update LibraryThing — I do that by hand, and it's the catalog of record.
+Gather every open point into **one** question dialog rather than a series of
+messages. Give concrete options with the reasoning, not open prompts. Typical ones:
+
+- which edition or printing, when several match and it affects the record
+- the HLS class, when the DDC is ambiguous or maps to more than one defensible class
+- shelf location, if I haven't said and you're about to print
+
+Don't ask what the lookup already answered, and don't ask about anything the schedule
+settles. If nothing is genuinely ambiguous, skip this step and go straight to the
+dry run.
+
+## 4. Build the row
+
+```
+uv run hls-add --isbn … --hls … --location … --dry-run
+```
+
+This derives the identifier — the copy number counts within that class and author
+code — validates the row, prints the schedule's title for the class, and writes
+nothing. Show me that line and the identifier's three parts. Re-run without
+`--dry-run` once I confirm.
+
+Don't hand-edit `data/books.csv` for an ordinary add; `hls-add` exists so the copy
+number is never guessed. Never delete or renumber a row.
+
+Note `--interactive` exists for me to run in my own terminal — you can't drive it,
+stdin gives you `EOFError`.
+
+## 5. Print just this book
+
+Everything lives in `data/books.csv` — don't create a scratch file. Select the book
+by its identifier:
+
+```
+uv run hls-labels data/books.csv --id "HLS 961-CAR-01"
+```
+
+`--recent 1` does the same thing for whatever was just added, and `--recent N` after
+a batch.
+
+Read stderr: it warns about unknown classes, duplicate identifiers, and identifiers
+that disagree with their row. Report any warning instead of printing over it.
+
+Then remind me to print at **100% / Actual size**, and to check which sticker slots
+are already used on the sheet (`--skip-stickers N`).

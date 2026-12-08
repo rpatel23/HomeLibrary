@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 A lightweight local utility that prints info cards and ID stickers for a home
-library. LibraryThing is the catalog of record — this repo is not a database and
+library. `data/books.csv` is the catalog of record; an outside service is used only
+to look an ISBN up. Keep that file a flat, diffable CSV — it is not a database and
 shouldn't become one. **Keep it lightweight**: resist adding dependencies, layers,
 config or abstraction. The deliverable is ink on paper, so a change that looks fine
 in a diff can still ruin a sheet of label stock.
@@ -31,22 +32,34 @@ written.
 ```bash
 uv sync
 uv run hls-labels data/books.csv
+uv run hls-labels data/books.csv --recent 1       # print just what was added
+uv run hls-labels data/books.csv --id "HLS 961-CAR-01"
 uv run ruff check .      # or --fix
 uv run ruff format .
+
+uv run hls-lookup 9780394720241                  # ISBN -> title, author, year, DDC
+uv run hls-add --isbn … --hls 961 --dry-run      # derive the id, print, write nothing
+uv run hls-add --isbn … --hls 961                # append the row
 ```
 
 Use `uv run`; don't activate the venv or call `pip`. There is no `requirements.txt`.
 On Windows `uv` may be missing from `PATH` in a shell that predates its install.
 
+**`hls-add --interactive` cannot be driven from a tool call** — stdin is the null
+device here, so `input()` raises `EOFError`. That mode is for the user's own
+terminal. Use the flags, and `--dry-run` to show a row before writing it.
+
 ## Layout
 
 ```
-data/books.csv       Master book list — the only input
+data/books.csv       The catalog of record — and the only input to printing
 src/hls/labels.py    All PDF drawing code
+src/hls/add.py       Derives the identifier and appends a row
+src/hls/lookup.py    ISBN metadata from Open Library, then Google Books
 src/hls/schedule.py  Loads the HLS class schedule from HLS_SCHEDULE_PATH
 .env                 Machine-specific paths, gitignored
 README.md            Running the tool
-LIBRARY.md           Numbering, marking, shelving, LibraryThing conventions
+LIBRARY.md           Numbering, marking, shelving, metadata lookup
 ```
 
 Two prose files, deliberately. Put new prose in whichever fits rather than adding a
@@ -73,15 +86,24 @@ out byte-identical. If output *should* change, say what and why.
 ## Things that bite
 
 - **Key identifiers are never reused**, even when a book leaves. Don't renumber
-  `data/books.csv`.
+  `data/books.csv`, and **never delete a row** — the copy number is derived from the
+  rows present, so deleting one frees its identifier for silent reuse.
+- **The identifier is `HLS <class>-<cutter>-<copy>`** and embeds mutable data. Changing
+  a book's `hls` or `cutter` column invalidates an identifier that is already on a
+  card and on a sticker inside the book. `check_ids()` warns about the drift; it does
+  not fix it, and fixing it means reprinting. Say so before you change either column
+  on an existing row.
+- **Lookup records are not authoritative.** Open Library is user-edited; some entries
+  carry the wrong author or a placeholder title. Show what came back and let the user
+  confirm it before it reaches a card.
 - **Coordinates are points from the bottom-left** (reportlab's origin). Use the
   imported `inch`, not raw point values.
 - **`.gitattributes` must keep marking `*.pdf` and `*.png` binary.** `core.autocrlf`
   is on here, and without it git corrupts `assets/seal.png`.
-- **Class checking is advisory and must stay that way.** `check_classes()` warns on
-  stderr before any PDF is written, never changing the exit code or blocking output.
-  Classifying a book ahead of the schedule is legitimate. Don't turn it into a hard
-  failure unless asked.
+- **Checking is advisory and must stay that way.** `check_classes()` and
+  `check_ids()` warn on stderr before any PDF is written, never changing the exit
+  code or blocking output. Classifying a book ahead of the schedule is legitimate.
+  Don't turn either into a hard failure unless asked.
 - **The schedule holds no DDC numbers** — only `code`, `title`, `subcategories`. It
   can't map DDC to HLS, and HLS is a fork of DDC rather than a renaming, so don't
   write code assuming they correspond.

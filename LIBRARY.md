@@ -5,13 +5,34 @@ How books are numbered, marked and shelved. For running the label printer, see
 
 ## Numbering
 
-**Key identifier:** `HLS-` + a 6-digit sequence number — `HLS-000001`, `HLS-000002`, …
+**Key identifier:** `HLS <class>-<author code>-<copy>` — `HLS 961-CAR-01`.
 
-- Never reuse a number, even after a book leaves the library.
+| Part | Example | From |
+|---|---|---|
+| class | `961` | the `hls` column; 3 digits, optionally 1–3 decimals (`958.2`, `770.161`) |
+| author code | `CAR` | first 3 letters of the surname, uppercase |
+| copy | `01` | 2 digits, counted **within that class and author code** |
+
+- Never reuse a triple, even after a book leaves the library.
+- **Never delete a row.** The copy number is derived from the rows present, so
+  deleting the last `961-CAR-xx` row makes the next book silently reuse its
+  identifier. Retire a book by marking it, not by removing it.
 - Each physical copy gets its own, including duplicates.
+- The copy number separates *any* two books sharing a class and author code, not
+  just copies of one work — a second author whose surname also starts `CAR` takes
+  the next number in that bucket.
 
-**Call number:** `<HLS class> <author code>`, e.g. `810 VON`. The author code is the
-first 3 letters of the surname, uppercase; the script derives it when the `cutter`
+The separators matter: class codes are variable length, so `HLS 9712…` could not be
+read back unambiguously. Keep the space after `HLS` and the hyphens between parts.
+
+**The identifier embeds mutable data.** Reclassifying a book, or correcting an
+author's name, makes the identifier disagree with its row — but it is already stamped
+on a card and stuck inside the book. `hls-labels` warns when they drift apart (see
+[README](README.md#the-hls-schedule)); fixing a drift means reprinting the sticker and
+the card, so prefer to classify once, carefully.
+
+**Call number:** `<HLS class> <author code>`, e.g. `810 VON` — the same first two
+parts, without the copy number. The script derives the author code when the `cutter`
 column is blank.
 
 HLS is a **fork** of the Dewey Decimal Classification, not a renaming of it — HLS 200
@@ -20,45 +41,49 @@ is "Spirituality and Cosmology" where DDC 200 is Religion, and HLS 0.7 has no
 (see [README](README.md#the-hls-schedule)); `hls-labels` warns about classes that
 aren't in it.
 
-Dates are ISO: `YYYY-MM-DD`.
+Dates are ISO 8601. `added` is a timestamp (`2026-12-07T22:21:02`) so that
+`hls-labels --recent N` can pick out a batch without a scratch file; the card shows
+only the date part. Older date-only values still sort correctly against it.
+
+**Titles are stored twice.** `title` is the short form that goes on the card and
+sticker; `full_title` is the complete one with subtitles, for the catalogue. For
+*Slaughterhouse-Five* those are `Slaughterhouse-Five` and `Slaughterhouse-Five, or
+The Children's Crusade: A Duty-Dance with Death`. Only `title` is printed — a full
+title would blow the card's three-line budget.
 
 ## Adding a book
 
-1. **Add to LibraryThing.** Scan the ISBN; LT fills in the DDC number.
+`data/books.csv` is the **catalog of record** — there is no second system to keep in
+step with it.
+
+1. **Look the ISBN up** to get the title, author, year, publisher and DDC number:
+   `uv run hls-lookup 9780394720241`.
 2. **Classify.** Derive the HLS class from the DDC number (813.087621 → 810). This is
    a manual judgement — the schedule lists valid classes but records no DDC
-   equivalents.
-3. **Assign the next ID.** In LibraryThing, put it in **Barcode**, the call number in
-   **Other call number**, and the location as a **Collection**.
-4. **Add a row to `data/books.csv`.**
-5. **Print** the card and sticker. Four books per cardstock sheet.
-6. **Mark the book** — stamp the title page, sticker inside the front cover, tuck in
+   equivalents, and HLS is a fork of Dewey, so the numbers often don't correspond.
+3. **Add the row:** `uv run hls-add --isbn … --hls …`, which derives the identifier
+   and appends it. `--interactive` walks through every field instead.
+4. **Print** the card and sticker. Four books per cardstock sheet.
+5. **Mark the book** — stamp the title page, sticker inside the front cover, tuck in
    the card.
-7. **Shelve** it in HLS order within its bookcase.
+6. **Shelve** it in HLS order within its bookcase.
 
-## LibraryThing
+## Metadata lookup
 
-LibraryThing is the **catalog of record**. This repo prints cards and stickers; it is
-not a second database.
+Looking an ISBN up is the *only* thing an outside service is used for. Nothing is
+uploaded, nothing is synced, and no account or API key is needed.
 
-| Data | LibraryThing field | Example |
+| Source | Gives | Notes |
 |---|---|---|
-| HLS call number | **Other call number** | `810 VON` — no `HLS` prefix, so it sorts by number |
-| Key identifier | **Barcode** | `HLS-000001` |
-| Location | **Collections** | `📍 Study – Case B` — shared prefix keeps locations together |
-| Real DDC number | **Dewey / DDC** | `813.087621` — leave as LT fills it |
-| Subjects, condition, signed, 1st ed | **Tags** | Don't put locations here, or topic search gets cluttered |
+| **Open Library** | title, subtitle, author, year, publisher, pages, **DDC** | Tried first; the only one of the two with a Dewey number |
+| **Google Books** | title, author, year, publisher, pages | Fallback only. Rate-limits unauthenticated callers with HTTP 429 |
 
-In **Settings → Your books**, set the call number system to **"Personal or custom"**
-so the Call number column uses Other call number.
+Records are **not** authoritative. Open Library is user-edited and some entries carry
+the wrong author or a placeholder title, so confirm what comes back before it reaches
+a card. `hls-add --interactive` shows the record and lets you overwrite every field.
 
-Limitations, as of November 2026:
-
-- **No bulk edit** for Other call number — set it when you add the book.
-- **Use the JSON export** for scripting; TSV and Excel omit fields.
-- **MARC import** can map to Other call number and Barcode, useful for batches.
-- **ISBN scanning** works in the website search with a USB or Bluetooth scanner. The
-  app's scanner is mainly for *adding* books.
+A lookup failure and a book that genuinely isn't catalogued are reported differently —
+"no record found" means both services were reached and neither had it.
 
 ## Marking
 
@@ -135,11 +160,15 @@ booksellers' convention, and reversible.
 
 **DDC to HLS mapping** — the biggest gap. The schedule records only `code`, `title`
 and `subcategories`, no DDC equivalents, so step 2 above stays manual. Adding a `ddc`
-field to the schedule nodes would let the script suggest a class from the DDC number
-LibraryThing already supplies.
+field to the schedule nodes would let `hls-add` suggest a class from the DDC number
+the lookup already returns.
 
-**Audit report** — read the LibraryThing JSON export and list books with no HLS
-number, no location, or a location outside its bookcase's range.
+**Audit report** — list books in `data/books.csv` with no HLS number, no location, or
+a location outside its bookcase's range.
+
+**Retired column** — a book that leaves the library still has to keep its row, or its
+copy number gets reused. A `retired` date column, blank for active books, would let
+`hls-labels` skip it while the number stays claimed.
 
 **Shelf-edge labels** showing each shelf's HLS range.
 
@@ -148,5 +177,5 @@ collectible books that won't be stamped. Acid-free cardstock, pigment or laser i
 The info card is close to this already; it may just need a variant without the
 location and notes lines.
 
-**NFC stickers** (NTAG213) inside the back cover holding the LibraryThing record URL.
+**NFC stickers** (NTAG213) inside the back cover holding the book's identifier.
 Mainly useful for books without an ISBN.

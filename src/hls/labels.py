@@ -9,14 +9,20 @@ Outputs
 
 Usage
   uv run hls-labels data/books.csv
+  uv run hls-labels data/books.csv --recent 3           # the 3 most recently added
+  uv run hls-labels data/books.csv --id "HLS 961-CAR-01"  # named books; repeatable
   uv run hls-labels data/books.csv --skip-stickers 12   # start on a partly-used label sheet
   uv run hls-labels data/books.csv --sticker-barcode    # add a tiny barcode to stickers
   uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
 
-CSV columns: id,title,author,hls,cutter,ddc,location,added
-  id      Key identifier, e.g. HLS-000001 (also goes in LibraryThing's Barcode field)
-  cutter  Author code; defaults to the first 3 letters of the surname
-  location, added   Optional; left as a write-in line on the card when blank
+CSV columns: id,title,full_title,author,hls,cutter,ddc,isbn,year,edition,publisher,
+             location,added
+  id         Key identifier, e.g. HLS 961-CAR-01 — class, author code, copy number
+  title      Short form; the one that prints. full_title is catalogue-only.
+  cutter     Author code; defaults to the first 3 letters of the surname
+  added      ISO 8601 timestamp; drives --recent. Only the date is printed.
+  location   Optional; left as a write-in line on the card when blank
+Only id, title, author and hls are used for printing; the rest is catalogue detail.
 """
 
 import argparse
@@ -49,18 +55,71 @@ def cutter_for(b):
 
 
 def split_id(i):
-    """'HLS-000001' -> ('HLS', '000001')"""
-    for sep in ("-", " "):
+    """Prefix and body of an identifier.
+
+    'HLS 961-CAR-01' -> ('HLS', '961-CAR-01')
+    'HLS-000001'     -> ('HLS', '000001')      legacy sequential form
+
+    Space wins over '-' because the composite body contains hyphens of its own.
+    """
+    i = i.strip()
+    for sep in (" ", "-"):
         if sep in i:
             p, n = i.split(sep, 1)
-            return p.upper(), n
+            return p.upper(), n.strip()
     return "HLS", i
+
+
+def parse_id(i):
+    """('961', 'CAR', '01') from 'HLS 961-CAR-01'; None if not the composite form."""
+    parts = split_id(i)[1].split("-")
+    if len(parts) != 3:
+        return None
+    cls, cut, seq = (p.strip() for p in parts)
+    if not cls or not cut.isalpha() or not seq.isdigit():
+        return None
+    return cls.upper(), cut.upper(), seq
+
+
+def added_date(b):
+    """Just the date from `added`, which may be a date or a full timestamp.
+
+    ISO 8601 puts the date first, so the card shows '2026-12-07' whether the row
+    holds that or '2026-12-07T21:35:00'.
+    """
+    return (b.get("added") or "").strip()[:10]
+
+
+def select_recent(books, n):
+    """The n most recently added, newest first.
+
+    `added` is ISO 8601, which sorts correctly as text, so a date-only value from
+    an older row still orders against a timestamp. Rows with no date sort last.
+    Ties keep the file's own order.
+    """
+    return sorted(books, key=lambda b: (b.get("added") or "").strip(), reverse=True)[:n]
 
 
 def fit(c, text, font, size, max_w, min_size=5):
     while size > min_size and c.stringWidth(text, font, size) > max_w:
         size -= 0.25
     return size
+
+
+def fitted_code128(value, bar_height, max_w, bar_width=0.0085 * inch):
+    """A Code128 narrowed to fit `max_w`, or None if it can't without being unscannable.
+
+    Composite identifiers are long enough that the default bar width overflows an
+    Avery 5167 label, which would print into the neighbouring sticker.
+    """
+    bc = code128.Code128(value, barHeight=bar_height, barWidth=bar_width, quiet=False)
+    if bc.width <= max_w:
+        return bc
+    # 0.99 keeps float rounding in the module arithmetic from landing a hair over.
+    shrunk = bar_width * max_w / bc.width * 0.99
+    if shrunk < 0.0065 * inch:  # below this a phone camera stops reading it reliably
+        return None
+    return code128.Code128(value, barHeight=bar_height, barWidth=shrunk, quiet=False)
 
 
 # ---------------------------------------------------------------- info card
@@ -149,7 +208,7 @@ def draw_card(c, ox, oy, b):
     gap = 12
     lw = W * 0.62
     field("LOCATION", (b.get("location") or "").strip(), L, lw)
-    field("ADDED", (b.get("added") or "").strip(), L + lw + gap, W - lw - gap)
+    field("ADDED", added_date(b), L + lw + gap, W - lw - gap)
     y -= 28
 
     # Notes lines
@@ -205,21 +264,36 @@ def sticker_cells(t):
 
 def draw_sticker(c, x, y, b, t, with_barcode):
     w, h = t["w"] * inch, t["h"] * inch
+    pad = 0.06 * inch
     prefix, num = split_id(b["id"])
     c.setFillColorRGB(*INK)
     if with_barcode:
-        bc = code128.Code128(b["id"], barHeight=0.2 * inch, barWidth=0.0085 * inch, quiet=False)
+        bc = fitted_code128(b["id"], 0.2 * inch, w - 2 * pad)
+        if bc is None:
+            print(
+                f"warning: {b['id']} is too long for a barcode on a {t['name']} label; "
+                "printing text only",
+                file=sys.stderr,
+            )
+            c.setFont(
+                "Helvetica-Bold", fit(c, f"{prefix} {num}", "Helvetica-Bold", 11, w - 2 * pad)
+            )
+            c.drawCentredString(x + w / 2, y + h / 2 - 4, f"{prefix} {num}")
+            return
         bc.drawOn(c, x + (w - bc.width) / 2, y + h - 0.07 * inch - 0.2 * inch)
-        c.setFont("Helvetica-Bold", 8)
+        c.setFont("Helvetica-Bold", fit(c, f"{prefix} {num}", "Helvetica-Bold", 8, w - 2 * pad))
         c.drawCentredString(x + w / 2, y + 0.07 * inch, f"{prefix} {num}")
     else:
+        ns = fit(
+            c, num, "Helvetica-Bold", 14, w - 2 * pad - c.stringWidth(prefix + " ", "Helvetica", 9)
+        )
         pw = c.stringWidth(prefix + " ", "Helvetica", 9)
-        nw = c.stringWidth(num, "Helvetica-Bold", 14)
+        nw = c.stringWidth(num, "Helvetica-Bold", ns)
         sx = x + (w - pw - nw) / 2
         c.setFont("Helvetica", 9)
         c.drawString(sx, y + h / 2 - 4, prefix + " ")
-        c.setFont("Helvetica-Bold", 14)
-        c.drawString(sx + pw, y + h / 2 - 5, num)
+        c.setFont("Helvetica-Bold", ns)
+        c.drawString(sx + pw, y + h / 2 - ns / 2 - 0.5, num)
 
 
 def make_stickers(books, out, skip, with_barcode, guides):
@@ -274,6 +348,44 @@ def check_classes(books):
             print(f"  {b['id']}  {code}  {b['title'][:48]}", file=sys.stderr)
 
 
+def check_ids(books):
+    """Warn about duplicate identifiers, and about ones that no longer match their row.
+
+    A composite identifier embeds the class and author code, so editing the `hls`
+    or `cutter` column leaves the identifier — already stamped on a card and stuck
+    to a book — describing something else. Advisory only: never blocks the PDFs.
+    """
+    seen = {}
+    for b in books:
+        i = b["id"].strip()
+        seen.setdefault(i, []).append(b)
+    for i, rows in seen.items():
+        if len(rows) > 1:
+            print(f"warning: {i} used by {len(rows)} rows:", file=sys.stderr)
+            for b in rows:
+                print(f"  {b['title'][:60]}", file=sys.stderr)
+
+    for b in books:
+        parsed = parse_id(b["id"])
+        if parsed is None:
+            continue
+        cls, cut, _ = parsed
+        want_cls = (b.get("hls") or "").strip().upper()
+        want_cut = cutter_for(b)
+        if want_cls and cls != want_cls:
+            print(
+                f"warning: {b['id']} says class {cls} but the hls column says "
+                f"{want_cls} ({b['title'][:40]})",
+                file=sys.stderr,
+            )
+        if cut != want_cut:
+            print(
+                f"warning: {b['id']} says author code {cut} but the row derives "
+                f"{want_cut} ({b['title'][:40]})",
+                file=sys.stderr,
+            )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
@@ -284,14 +396,42 @@ def main():
     )
     ap.add_argument("--sticker-barcode", action="store_true")
     ap.add_argument("--guides", action="store_true")
+    ap.add_argument(
+        "--recent",
+        type=int,
+        metavar="N",
+        help="print only the N most recently added, newest first",
+    )
+    ap.add_argument("--id", action="append", metavar="ID", help="print only these ids; repeatable")
     a = ap.parse_args()
     with open(a.csv, newline="", encoding="utf-8") as f:
         books = [r for r in csv.DictReader(f) if (r.get("id") or "").strip()]
+
+    # Checks run over the whole file: a duplicate id two batches back still matters.
     check_classes(books)
+    check_ids(books)
+
+    if a.id:
+        wanted = {i.strip().upper() for i in a.id}
+        books = [b for b in books if b["id"].strip().upper() in wanted]
+        missing = wanted - {b["id"].strip().upper() for b in books}
+        if missing:
+            print(f"error: no such id: {', '.join(sorted(missing))}", file=sys.stderr)
+            return 1
+    if a.recent is not None:
+        if a.recent < 1:
+            print("error: --recent needs a positive count", file=sys.stderr)
+            return 1
+        books = select_recent(books, a.recent)
+    if not books:
+        print("error: nothing to print", file=sys.stderr)
+        return 1
+
     make_cards(books, a.cards)
     make_stickers(books, a.stickers, a.skip_stickers, a.sticker_barcode, a.guides)
     print(f"{len(books)} book(s) -> {a.cards}, {a.stickers}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
