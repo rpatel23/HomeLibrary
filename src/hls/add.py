@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Add a book to data/books.csv — derives the identifier, validates, appends.
 
-The identifier is `HLS <class>-<cutter>-<seq>`, and the sequence number counts
-within that class and author code, so it can only be computed by reading the
-whole file. That's the part worth scripting; the judgement calls aren't.
+The identifier is an accession number, `HLS-000007`: one past the highest in the
+file, so it can only be computed by reading the whole thing. That's the part worth
+scripting; the judgement calls aren't.
+
+It holds no class or author code. Where a book shelves is the call number's job
+(`835.2 TOL 1878`, from `hls`, `cutter` and `published`), which is free to change
+when you reclassify without invalidating a sticker already inside the book.
 
 Usage
   uv run hls-add --interactive                      # prompts you through it
@@ -23,7 +27,7 @@ import sys
 from pathlib import Path
 
 from hls import lookup, schedule, utf8_console
-from hls.labels import cutter_for, parse_id
+from hls.labels import call_number, cutter_for, split_id
 
 CSV_PATH = Path("data/books.csv")
 COLUMNS = [
@@ -57,25 +61,23 @@ def read_rows(path):
         return list(r), list(r.fieldnames or COLUMNS)
 
 
-def next_seq(rows, cls, cutter):
-    """Next 2-digit sequence number within this class and author code.
+def next_accession(rows):
+    """One past the highest accession number in the file.
 
-    A sequence, not a copy count: a different work by the same author takes the
-    next number in the same bucket.
-
-    Counts every row present, retired ones included — the numbers are never
-    reused, which is why rows must never be deleted.
+    Counts every row present, retired ones included — numbers are never reused,
+    which is why rows must never be deleted. Rows whose id isn't a plain number
+    (the superseded composite form) are ignored rather than guessed at.
     """
     highest = 0
     for b in rows:
-        parsed = parse_id(b.get("id") or "")
-        if parsed and parsed[0] == cls.upper() and parsed[1] == cutter.upper():
-            highest = max(highest, int(parsed[2]))
-    return f"{highest + 1:02d}"
+        body = split_id(b.get("id") or "")[1]
+        if body.isdigit():
+            highest = max(highest, int(body))
+    return highest + 1
 
 
-def build_id(rows, cls, cutter):
-    return f"HLS {cls}-{cutter.upper()}-{next_seq(rows, cls, cutter)}"
+def build_id(rows):
+    return f"HLS-{next_accession(rows):06d}"
 
 
 def class_title(cls):
@@ -108,20 +110,18 @@ def build_row(rows, values):
     if not row["full_title"]:
         row["full_title"] = row["title"]
 
-    cls = row["hls"]
     cutter = row["cutter"].upper() or cutter_for(row)
-    # The cutter goes into the identifier, onto a sticker and into that sticker's
-    # barcode, permanently. A non-ASCII one prints as garbage without raising, so
-    # this is refused here rather than warned about later — unlike the print-time
-    # checks, there is nothing to salvage once it's on the shelf.
+    # The cutter is printed, on the card and on the sticker, as part of the call
+    # number. A non-ASCII one draws as garbage without raising anything, so it is
+    # refused here rather than warned about once it is on paper.
     if not (cutter.isascii() and cutter.isalpha()):
         raise AddError(
-            f"author code {cutter!r} must be ASCII letters; it is printed and "
-            f"encoded in the sticker's barcode. Romanise {row['author']!r}, or "
-            f"pass --cutter with an A-Z code."
+            f"author code {cutter!r} must be ASCII letters; it is printed as part "
+            f"of the call number. Romanise {row['author']!r}, or pass --cutter "
+            f"with an A-Z code."
         )
     row["cutter"] = row["cutter"].upper()  # stays blank unless it overrides the default
-    row["id"] = build_id(rows, cls, cutter)
+    row["id"] = build_id(rows)
     return row
 
 
@@ -170,6 +170,8 @@ def interactive(rows):
             print("  no record found; falling back to manual entry")
         else:
             print(f"  found via {rec['source']}:")
+            if rec.get("ddc_from") == "work":
+                print("    (ddc voted from the work's editions — check it)")
             for k in (
                 "title",
                 "subtitle",
@@ -273,6 +275,13 @@ def main():
                     f"filled from {rec['source']}: {rec['title']} / {rec['author']}",
                     file=sys.stderr,
                 )
+                if rec.get("ddc_from") == "work":
+                    others = [d for d in rec.get("ddc_candidates", []) if d != rec["ddc"]]
+                    print(
+                        f"note: ddc {rec['ddc']} comes from the work's editions, not this "
+                        f"one{'; also seen: ' + ', '.join(others) if others else ''}",
+                        file=sys.stderr,
+                    )
                 values["isbn"] = rec["isbn"]
 
         row = build_row(rows, values)
@@ -287,6 +296,16 @@ def main():
         print(f"{row['hls']} = {title}", file=sys.stderr)
     else:
         print(f"warning: {row['hls']} is not in the HLS schedule", file=sys.stderr)
+
+    # The id says nothing on purpose, so report the call number beside it — that
+    # is the part you check against the shelf.
+    print(f"{row['id']}   call number: {call_number(row)}", file=sys.stderr)
+    if not (row.get("published") or "").strip():
+        print(
+            "warning: no `published`, so the call number has no work mark; a second "
+            "work by this author in this class would collide",
+            file=sys.stderr,
+        )
 
     print(as_csv_line(row, fieldnames))
     if a.dry_run:

@@ -1,9 +1,9 @@
 id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,publisher,published,location,added
-HLS 813-VON-01,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13
-HLS 961-CAR-01,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07
-HLS 833-DUM-01,The Count of Monte Cristo,The Count of Monte Cristo,"Dumas, Alexandre",833,,,9781853267338,2002,Paperback,Wordsworth Classics,1844,,2026-12-08T11:59:26
-HLS 835.2-TUR-01,Fathers and Children,Fathers and Children,"Turgenev, Ivan Sergeevich",835.2,,,9780393927979,2007,Paperback,W. W. Norton,1862,,2026-12-08T11:59:26
-HLS 835.2-TOL-01,Anna Karenina,Anna Karenina,"Tolstoy, Lev Nikolayevich",835.2,,,9780198748847,2016,,Oxford University Press,1878,,2026-12-08T11:59:27
-HLS 835.2-DOS-01,The Brothers Karamazov,The Brothers Karamazov,"Dostoevsky, Fyodor Mikhailovich",835.2,,,9781324095101,2024,Michael R. Katz translation,Liveright,1880,,2026-12-08T11:59:27
-HLS 835.2-TOL-02,Resurrection,Resurrection,"Tolstoy, Lev Nikolayevich",835.2,,891.733,9780199555765,2009,,Oxford University Press,1899,,2026-12-08T11:59:27
-HLS 835.4-PLA-01,Soul and Other Stories,Soul and Other Stories,"Platonov, Andrei",835.4,,891.7342,9781590172544,2008,,New York Review Books,,,2026-12-08T11:59:28
+HLS-000001,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13
+HLS-000002,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07
+HLS-000003,The Count of Monte Cristo,The Count of Monte Cristo,"Dumas, Alexandre",833,,843.7,9781853267338,2002,Paperback,Wordsworth Classics,1844,,2026-12-08T11:59:26
+HLS-000004,Fathers and Children,Fathers and Children,"Turgenev, Ivan Sergeevich",835.2,,891.733,9780393927979,2007,Paperback,W. W. Norton,1862,,2026-12-08T11:59:26
+HLS-000005,Anna Karenina,Anna Karenina,"Tolstoy, Lev Nikolayevich",835.2,TLS,891.733,9780198748847,2016,,Oxford University Press,1878,,2026-12-08T11:59:27
+HLS-000006,The Brothers Karamazov,The Brothers Karamazov,"Dostoevsky, Fyodor Mikhailovich",835.2,,891.733,9781324095101,2024,Michael R. Katz translation,Liveright,1880,,2026-12-08T11:59:27
+HLS-000007,Resurrection,Resurrection,"Tolstoy, Lev Nikolayevich",835.2,,891.733,9780199555765,2009,,Oxford University Press,1899,,2026-12-08T11:59:27
+HLS-000008,Soul and Other Stories,Soul and Other Stories,"Platonov, Andrei",835.4,,891.7342,9781590172544,2008,,New York Review Books,1935,,2026-12-08T11:59:28

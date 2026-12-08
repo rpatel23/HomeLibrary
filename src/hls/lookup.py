@@ -20,6 +20,7 @@ only — no new dependencies, and no API key for either service.
 """
 
 import argparse
+import collections
 import json
 import sys
 import urllib.error
@@ -109,6 +110,57 @@ def _clean_ddc(v):
     return d.replace("/", "")
 
 
+def _ddc_numbers(values):
+    """The DDC-shaped entries from a list, slashes stripped, junk dropped.
+
+    A work's aggregate is littered with things that aren't Dewey numbers: '[Fic]'
+    and 'Fic' (juvenile fiction markers), and trailing '*'.
+    """
+    if isinstance(values, str):  # a bare string would iterate character by character
+        values = [values]
+    out = []
+    for v in values or []:
+        d = _clean_ddc(v).strip("[]* ")
+        if len(d) < 3 or not d[:3].isdigit():
+            continue
+        rest = d[3:]
+        if rest and not (rest.startswith(".") and rest[1:].isdigit()):
+            continue
+        out.append(d)
+    return out
+
+
+def _pick_ddc(values):
+    """One DDC from a work's aggregate, and the full candidate list.
+
+    search.json returns every number any edition carries, so the list mixes the
+    work's real class with abridgements and translations filed elsewhere. Anna
+    Karenina comes back as ['891.8', '[Fic]', '891.733', '891.734', '891.73',
+    '823.92'] — where 823.92 is English fiction and 891.8 is another Slavic
+    literature.
+
+    So walk digit by digit and keep going only while a majority of the still
+    matching candidates agree. That yields the broadest number the editions
+    actually concur on ('891.73') rather than the most specific, which is as
+    often as not the outlier. The candidates are returned too: this is a
+    suggestion to confirm, not an answer.
+    """
+    cands = _ddc_numbers(values)
+    if not cands:
+        return "", []
+    best = ""
+    while True:
+        alive = [c for c in cands if c.startswith(best)]
+        longer = [c for c in alive if len(c) > len(best)]
+        if not longer:
+            break
+        ch, n = collections.Counter(c[len(best)] for c in longer).most_common(1)[0]
+        if n * 2 <= len(alive):  # no majority: stop here rather than guess
+            break
+        best += ch
+    return best.rstrip("."), sorted(set(cands))
+
+
 def open_library(isbn):
     """Edition-level record for an ISBN, or None if Open Library doesn't have it."""
     ed = _get(f"https://openlibrary.org/isbn/{urllib.parse.quote(isbn)}.json")
@@ -120,17 +172,24 @@ def open_library(isbn):
     # request for two facts. Non-fatal if it fails: the form can fill them in.
     author = ""
     published = ""
+    work_ddc, ddc_candidates = "", []
     try:
         q = urllib.parse.urlencode(
-            {"q": f"isbn:{isbn}", "fields": "author_name,first_publish_year", "limit": 1}
+            {"q": f"isbn:{isbn}", "fields": "author_name,first_publish_year,ddc", "limit": 1}
         )
         hit = _get(f"https://openlibrary.org/search.json?{q}")
         if hit and hit.get("docs"):
             doc = hit["docs"][0]
             author = _first(doc.get("author_name"))
             published = str(doc.get("first_publish_year") or "")
+            work_ddc, ddc_candidates = _pick_ddc(doc.get("ddc"))
     except LookupError:
         pass
+
+    # The edition's own number is the most specific, but it is blank far more often
+    # than not — all four Russian novels in this catalogue came back without one.
+    # The work-level aggregate usually has it, at the cost of needing a vote.
+    edition_ddc = _clean_ddc(ed.get("dewey_decimal_class"))
 
     return {
         "source": "openlibrary",
@@ -145,7 +204,9 @@ def open_library(isbn):
             str(x).strip() for x in (ed.get("edition_name"), ed.get("physical_format")) if x
         ).strip(),
         "pages": ed.get("number_of_pages") or "",
-        "ddc": _clean_ddc(ed.get("dewey_decimal_class")),
+        "ddc": edition_ddc or work_ddc,
+        "ddc_from": "edition" if edition_ddc else ("work" if work_ddc else ""),
+        "ddc_candidates": ddc_candidates,
         "isbn": isbn,
         "ref": ed.get("key") or "",
     }
@@ -174,6 +235,8 @@ def google_books(isbn):
         "edition": (v.get("printType") or "").strip().title(),
         "pages": v.get("pageCount") or "",
         "ddc": "",
+        "ddc_from": "",
+        "ddc_candidates": [],
         "isbn": isbn,
         "ref": d["items"][0].get("id") or "",
     }
@@ -230,7 +293,7 @@ def search(query, limit=5):
                 "author": surname_first(_first(doc.get("author_name"))),
                 "published": str(doc.get("first_publish_year") or ""),
                 "editions": doc.get("edition_count") or 0,
-                "ddc": _clean_ddc(doc.get("ddc")),
+                "ddc": _pick_ddc(doc.get("ddc"))[0],
                 "ref": doc.get("key") or "",
             }
         )
@@ -254,6 +317,12 @@ def _show(rec):
     ):
         if rec.get(k):
             print(f"  {k:10} {rec[k]}")
+    # A work-level DDC was voted on, so say so and show what lost.
+    if rec.get("ddc_from") == "work":
+        others = [d for d in rec.get("ddc_candidates", []) if d != rec["ddc"]]
+        print(f"  {'ddc from':10} the work's editions, not this one")
+        if others:
+            print(f"  {'ddc also':10} {', '.join(others)}")
 
 
 def main():

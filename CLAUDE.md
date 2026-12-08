@@ -33,7 +33,7 @@ written.
 uv sync
 uv run hls-labels data/books.csv
 uv run hls-labels data/books.csv --recent 1       # print just what was added
-uv run hls-labels data/books.csv --id "HLS 961-CAR-01"
+uv run hls-labels data/books.csv --id HLS-000007
 uv run ruff check .      # or --fix
 uv run ruff format .
 
@@ -85,17 +85,23 @@ out byte-identical. If output *should* change, say what and why.
 
 ## Things that bite
 
-- **Key identifiers are never reused**, even when a book leaves. Don't renumber
-  `data/books.csv`, and **never delete a row** — the sequence number is derived from the
-  rows present, so deleting one frees its identifier for silent reuse.
-- **The identifier is `HLS <class>-<cutter>-<seq>`** and embeds mutable data. Changing
-  a book's `hls` or `cutter` column invalidates an identifier that is already on a
-  card and on a sticker inside the book. `check_ids()` warns about the drift; it does
-  not fix it, and fixing it means reprinting. Say so before you change either column
-  on an existing row.
+- **Two numbers, two jobs — don't merge them.** `id` is an accession number
+  (`HLS-000007`): immutable, meaningless, what the barcode encodes. The call number
+  (`835.2 TOL 1899`, from `hls` + `cutter` + `published`) says where the book
+  shelves and is free to change. An earlier scheme put the class and author code
+  *in* the identifier; reclassifying then invalidated a sticker already inside a
+  book. Don't reintroduce that.
+- **Accession numbers are never reused**, even when a book leaves. Don't renumber
+  `data/books.csv`, and **never delete a row** — the next number is derived from the
+  rows present, so deleting the highest one frees it for silent reuse.
+- **`published` is load-bearing.** It is the call number's work mark; without it
+  `835.2 TOL` covers every Tolstoy in the class. `check_ids()` warns when it's
+  missing and when one call number covers two titles.
 - **Lookup records are not authoritative.** Open Library is user-edited; some entries
   carry the wrong author or a placeholder title. Show what came back and let the user
-  confirm it before it reaches a card.
+  confirm it before it reaches a card. A `ddc` with `ddc_from == "work"` was **voted
+  on** from the work's editions rather than read off this one — always show it and the
+  `ddc_candidates` beside it.
 - **Only cp1252 text can be printed.** reportlab's standard fonts use WinAnsi, so a
   Cyrillic author draws as a row of `n` and a Code128 of it encodes that garbage —
   with no error raised. Open Library returns Cyrillic and transliterations with

@@ -10,14 +10,16 @@ Outputs
 Usage
   uv run hls-labels data/books.csv
   uv run hls-labels data/books.csv --recent 3           # the 3 most recently added
-  uv run hls-labels data/books.csv --id "HLS 961-CAR-01"  # named books; repeatable
+  uv run hls-labels data/books.csv --id HLS-000007        # named books; repeatable
   uv run hls-labels data/books.csv --skip-stickers 12   # start on a partly-used label sheet
   uv run hls-labels data/books.csv --sticker-barcode    # add a tiny barcode to stickers
   uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
 
 CSV columns: id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,
              publisher,published,location,added
-  id         Key identifier, e.g. HLS 961-CAR-01 — class, author code, sequence number
+  id         Accession number, e.g. HLS-000007. Immutable; the barcode encodes it.
+  hls        HLS class. With `cutter` and `published` it forms the call number,
+             e.g. '835.2 TOL 1878' — where the book shelves, which may change.
   title      Short form; the one that prints. full_title is catalogue-only.
   cutter     Author code; defaults to the first 3 letters of the surname
   printed    Year of this copy; goes with isbn, edition and publisher
@@ -56,13 +58,27 @@ def cutter_for(b):
     return "".join(ch for ch in surname if ch.isalpha())[:3].upper()
 
 
+def call_number(b):
+    """Where the book sits: `<class> <author code> <work mark>`.
+
+    '835.2 TOL 1878' for Anna Karenina, '835.2 TOL 1899' for Resurrection. The
+    work mark is `published`, the year the work first appeared — it separates two
+    works by one author in one class, and shelves an author chronologically.
+
+    Two physical copies of one work share a call number. That is correct: the id
+    tells copies apart, the call number says where they both belong.
+    """
+    parts = [(b.get("hls") or "").strip(), cutter_for(b), (b.get("published") or "").strip()]
+    return " ".join(p for p in parts if p)
+
+
 def split_id(i):
     """Prefix and body of an identifier.
 
-    'HLS 961-CAR-01' -> ('HLS', '961-CAR-01')
-    'HLS-000001'     -> ('HLS', '000001')      legacy sequential form
+    'HLS-000007'     -> ('HLS', '000007')
+    'HLS 961-CAR-01' -> ('HLS', '961-CAR-01')   superseded composite form
 
-    Space wins over '-' because the composite body contains hyphens of its own.
+    Space wins over '-' because the old composite body contained hyphens of its own.
     """
     i = i.strip()
     for sep in (" ", "-"):
@@ -70,17 +86,6 @@ def split_id(i):
             p, n = i.split(sep, 1)
             return p.upper(), n.strip()
     return "HLS", i
-
-
-def parse_id(i):
-    """('961', 'CAR', '01') from 'HLS 961-CAR-01'; None if not the composite form."""
-    parts = split_id(i)[1].split("-")
-    if len(parts) != 3:
-        return None
-    cls, cut, seq = (p.strip() for p in parts)
-    if not cls or not cut.isalpha() or not seq.isdigit():
-        return None
-    return cls.upper(), cut.upper(), seq
 
 
 def added_date(b):
@@ -111,8 +116,10 @@ def fit(c, text, font, size, max_w, min_size=5):
 def fitted_code128(value, bar_height, max_w, bar_width=0.0085 * inch):
     """A Code128 narrowed to fit `max_w`, or None if it can't without being unscannable.
 
-    Composite identifiers are long enough that the default bar width overflows an
-    Avery 5167 label, which would print into the neighbouring sticker.
+    Accession ids are fixed width, so this no longer fires in normal use — it was
+    written for the old composite identifiers, where `HLS 770.161-WOO-01` measured
+    1.98" on a 1.75" label and printed into the neighbouring sticker. Kept as a
+    guard: a hand-written id could still be long.
     """
     bc = code128.Code128(value, barHeight=bar_height, barWidth=bar_width, quiet=False)
     if bc.width <= max_w:
@@ -181,8 +188,10 @@ def draw_card(c, ox, oy, b):
     c.drawString(L + 10, y - 13, "HLS CALL NUMBER")
     c.drawString(mid + 10, y - 13, "DDC")
     col(INK)
-    c.setFont("Helvetica-Bold", 20)
-    c.drawString(L + 10, y - 38, f"{b['hls']}  {cutter_for(b)}")
+    call = call_number(b)
+    # The work mark makes this longer than the old '835.2  TOL', so it has to fit.
+    c.setFont("Helvetica-Bold", fit(c, call, "Helvetica-Bold", 20, mid - L - 20))
+    c.drawString(L + 10, y - 38, call)
     ddc = b.get("ddc") or "—"
     s = fit(c, ddc, "Helvetica", 12, R - mid - 18)
     c.setFont("Helvetica", s)
@@ -265,10 +274,19 @@ def sticker_cells(t):
 
 
 def draw_sticker(c, x, y, b, t, with_barcode):
+    """Two readers on one label: the scanner reads the id, you read the call number.
+
+    The id is what never changes, so it is what the barcode encodes. The call
+    number is what you need when the book is in your hand and you want to know
+    where it goes back.
+    """
     w, h = t["w"] * inch, t["h"] * inch
     pad = 0.06 * inch
     prefix, num = split_id(b["id"])
+    ident = f"{prefix} {num}"
+    call = call_number(b)
     c.setFillColorRGB(*INK)
+
     if with_barcode:
         bc = fitted_code128(b["id"], 0.2 * inch, w - 2 * pad)
         if bc is None:
@@ -277,25 +295,25 @@ def draw_sticker(c, x, y, b, t, with_barcode):
                 "printing text only",
                 file=sys.stderr,
             )
-            c.setFont(
-                "Helvetica-Bold", fit(c, f"{prefix} {num}", "Helvetica-Bold", 11, w - 2 * pad)
-            )
-            c.drawCentredString(x + w / 2, y + h / 2 - 4, f"{prefix} {num}")
+        else:
+            bc.drawOn(c, x + (w - bc.width) / 2, y + h - 0.06 * inch - 0.2 * inch)
+            c.setFont("Helvetica-Bold", fit(c, call, "Helvetica-Bold", 8, w - 2 * pad))
+            c.drawCentredString(x + w / 2, y + 0.065 * inch, call)
             return
-        bc.drawOn(c, x + (w - bc.width) / 2, y + h - 0.07 * inch - 0.2 * inch)
-        c.setFont("Helvetica-Bold", fit(c, f"{prefix} {num}", "Helvetica-Bold", 8, w - 2 * pad))
-        c.drawCentredString(x + w / 2, y + 0.07 * inch, f"{prefix} {num}")
-    else:
-        ns = fit(
-            c, num, "Helvetica-Bold", 14, w - 2 * pad - c.stringWidth(prefix + " ", "Helvetica", 9)
-        )
-        pw = c.stringWidth(prefix + " ", "Helvetica", 9)
-        nw = c.stringWidth(num, "Helvetica-Bold", ns)
-        sx = x + (w - pw - nw) / 2
-        c.setFont("Helvetica", 9)
-        c.drawString(sx, y + h / 2 - 4, prefix + " ")
-        c.setFont("Helvetica-Bold", ns)
-        c.drawString(sx + pw, y + h / 2 - ns / 2 - 0.5, num)
+        # Barcode refused: fall back to both lines as text.
+        c.setFont("Helvetica", fit(c, ident, "Helvetica", 8, w - 2 * pad))
+        c.drawCentredString(x + w / 2, y + h / 2 + 2, ident)
+        c.setFont("Helvetica-Bold", fit(c, call, "Helvetica-Bold", 10, w - 2 * pad))
+        c.drawCentredString(x + w / 2, y + h / 2 - 11, call)
+        return
+
+    # No barcode: the id small above, the call number large below, since the call
+    # number is the one you read off a shelf.
+    c.setFont("Helvetica", fit(c, ident, "Helvetica", 8, w - 2 * pad))
+    c.drawCentredString(x + w / 2, y + h - 0.16 * inch, ident)
+    cs = fit(c, call, "Helvetica-Bold", 14, w - 2 * pad)
+    c.setFont("Helvetica-Bold", cs)
+    c.drawCentredString(x + w / 2, y + 0.09 * inch, call)
 
 
 def make_stickers(books, out, skip, with_barcode, guides):
@@ -351,39 +369,44 @@ def check_classes(books):
 
 
 def check_ids(books):
-    """Warn about duplicate identifiers, and about ones that no longer match their row.
+    """Warn about duplicate identifiers and about call numbers covering two works.
 
-    A composite identifier embeds the class and author code, so editing the `hls`
-    or `cutter` column leaves the identifier — already stamped on a card and stuck
-    to a book — describing something else. Advisory only: never blocks the PDFs.
+    The identifier holds no mutable data, so it cannot drift out of step with its
+    row — that is the point of separating it from the call number. What can go
+    wrong is a call number that no longer picks out one work, which happens when
+    `published` is missing or two works share class, author and year.
+
+    Advisory only: never blocks the PDFs.
     """
     seen = {}
     for b in books:
-        i = b["id"].strip()
-        seen.setdefault(i, []).append(b)
+        seen.setdefault(b["id"].strip(), []).append(b)
     for i, rows in seen.items():
         if len(rows) > 1:
             print(f"warning: {i} used by {len(rows)} rows:", file=sys.stderr)
             for b in rows:
                 print(f"  {b['title'][:60]}", file=sys.stderr)
 
+    # Same call number on two different titles. Two copies of one work sharing it
+    # is correct, so compare titles rather than counting rows.
+    calls = {}
     for b in books:
-        parsed = parse_id(b["id"])
-        if parsed is None:
-            continue
-        cls, cut, _ = parsed
-        want_cls = (b.get("hls") or "").strip().upper()
-        want_cut = cutter_for(b)
-        if want_cls and cls != want_cls:
+        calls.setdefault(call_number(b), set()).add(b["title"].strip())
+    for call, titles in sorted(calls.items()):
+        if len(titles) > 1:
             print(
-                f"warning: {b['id']} says class {cls} but the hls column says "
-                f"{want_cls} ({b['title'][:40]})",
+                f"warning: call number {call!r} covers {len(titles)} different works:",
                 file=sys.stderr,
             )
-        if cut != want_cut:
+            for t in sorted(titles):
+                print(f"  {t[:60]}", file=sys.stderr)
+            print("  set `published`, or give one a `cutter` override", file=sys.stderr)
+
+    for b in books:
+        if not (b.get("published") or "").strip():
             print(
-                f"warning: {b['id']} says author code {cut} but the row derives "
-                f"{want_cut} ({b['title'][:40]})",
+                f"warning: {b['id']} has no `published`, so its call number is "
+                f"{call_number(b)!r} with no work mark ({b['title'][:40]})",
                 file=sys.stderr,
             )
 

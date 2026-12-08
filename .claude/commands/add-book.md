@@ -55,9 +55,9 @@ dry run.
 uv run hls-add --isbn … --hls … --location … --dry-run
 ```
 
-This derives the identifier — the sequence number counts within that class and author
-code — validates the row, prints the schedule's title for the class, and writes
-nothing. Show me that line and the identifier's three parts. Re-run without
+This derives the accession number — one past the highest in the file — validates
+the row, prints the schedule's title for the class, and reports the call number it
+built. Show me that line, the accession number and the call number. Re-run without
 `--dry-run` once I confirm.
 
 Don't hand-edit `data/books.csv` for an ordinary add; `hls-add` exists so the sequence
@@ -72,7 +72,7 @@ Everything lives in `data/books.csv` — don't create a scratch file. Select the
 by its identifier:
 
 ```
-uv run hls-labels data/books.csv --id "HLS 961-CAR-01"
+uv run hls-labels data/books.csv --id HLS-000007
 ```
 
 `--recent 1` does the same thing for whatever was just added, and `--recent N` after

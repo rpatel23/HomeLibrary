@@ -3,7 +3,7 @@
 A local utility that catalogues a physical home library and prints its **info cards**
 and **ID stickers**.
 
-Each book gets a key identifier (`HLS 961-CAR-01`), an HLS call number (`961 CAR`)
+Each book gets an accession number (`HLS-000007`), an HLS call number (`835.2 TOL 1899`)
 and a location. **`data/books.csv` is the catalog of record** — a flat, diffable file
 under git, with the history of every book that entered the library. The only outside
 service used is an ISBN lookup, to save typing titles and dates by hand.
@@ -37,7 +37,7 @@ uv run hls-add --isbn 9780394720241 --hls 961         # lookup fills the rest, a
 uv run hls-add --title … --author "Caro, Robert A." --hls 961 --dry-run
 ```
 
-`hls-add` reads the whole file to derive the identifier — the sequence number counts
+`hls-add` reads the whole file to derive the accession number — it counts
 within a class and author code — then validates and appends. It prints the row
 exactly as written, and `--dry-run` prints it without writing.
 
@@ -52,7 +52,7 @@ of it.
 
 ```bash
 uv run hls-labels data/books.csv --recent 3           # the 3 most recently added
-uv run hls-labels data/books.csv --id "HLS 961-CAR-01"  # one named book; repeatable
+uv run hls-labels data/books.csv --id HLS-000007        # one named book; repeatable
 uv run hls-labels data/books.csv                      # the whole library
 uv run hls-labels data/books.csv --skip-stickers 12   # start at label 13 of a part-used sheet
 uv run hls-labels data/books.csv --sticker-barcode    # tiny barcode on each sticker
@@ -81,7 +81,7 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 
 | Column | Req | Example | Notes |
 |---|---|---|---|
-| `id` | ✓ | `HLS 961-CAR-01` | Key identifier: class, author code, sequence number |
+| `id` | ✓ | `HLS-000007` | Accession number. Immutable; the barcode encodes it |
 | `title` | ✓ | `Slaughterhouse-Five` | Short form; this is what prints |
 | `full_title` | | `Slaughterhouse-Five, or The Children's Crusade…` | With subtitles, for the catalogue; never printed |
 | `author` | ✓ | `Vonnegut, Kurt` | "Surname, Forename". Romanised — only cp1252 prints |
@@ -127,25 +127,31 @@ warning: 2 HLS class(es) not in schedule 0.7: 8100, 999
   HLS 999-ANO-01   999   Another Typo
 ```
 
-It also checks the identifiers themselves, which needs no schedule:
+It also checks the numbers themselves, which needs no schedule:
 
 ```
-warning: HLS 961-CAR-01 used by 2 rows:
+warning: HLS-000007 used by 2 rows:
   The Power Broker
   Working
-warning: HLS 810-VON-01 says class 810 but the hls column says 961 (Drifted Class)
-warning: HLS 810-VON-02 says author code VON but the row derives SMI (Drifted Cutter)
+warning: call number '835.2 TOL 1869' covers 2 different works:
+  The Cossacks
+  War and Peace
+  set `published`, or give one a `cutter` override
+warning: HLS-000005 has no `published`, so its call number is '835.4 PLA'
+with no work mark (Soul)
 ```
 
-The last two catch the weak spot of a composite identifier: because it embeds the
-class and author code, editing those columns leaves the identifier describing a book
-it no longer matches — while it's already stuck inside the physical copy. Legacy
-`HLS-000001` rows are tolerated and skipped by these two checks.
+The accession number can't drift out of step with its row, because it holds nothing
+that could change — that is what separating it from the call number buys. What can
+go wrong is a **call number that stops picking out one work**: either `published` is
+missing, so there is no work mark, or two works share class, author and year. Two
+*copies* of one work sharing a call number is correct and draws no warning — the
+check compares titles, not row counts.
 
 And it checks that the text can actually be printed:
 
 ```
-warning: HLS 835.2-TOL-03 has characters in `author` that cannot be printed and
+warning: HLS-000007 has characters in `author` that cannot be printed and
 will come out as garbage: Т о л с т й Л е в
   romanise the name
 ```

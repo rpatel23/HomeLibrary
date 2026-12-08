@@ -5,36 +5,51 @@ How books are numbered, marked and shelved. For running the label printer, see
 
 ## Numbering
 
-**Key identifier:** `HLS <class>-<author code>-<seq>` — `HLS 961-CAR-01`.
+Two numbers, two jobs. Keeping them apart is the whole design: one says *which
+object*, the other says *where it goes*, and only the second is allowed to change.
+
+| | Accession number | Call number |
+|---|---|---|
+| Example | `HLS-000007` | `835.2 TOL 1899` |
+| Answers | which physical object is this | where does it shelve, what is it |
+| Stored in | the `id` column | derived from `hls`, `cutter`, `published` |
+| Changes | **never** | whenever you reclassify |
+| On the sticker | the barcode | the printed line |
+
+### Accession number
+
+`HLS-000007` — one past the highest in the file, zero-padded to 6 digits.
+
+- **It encodes nothing on purpose.** An earlier scheme put the class and author
+  code in the identifier; that made it readable but also made it wrong the moment
+  a book was reclassified, while already stuck inside the book. Nothing in
+  `HLS-000007` can go stale.
+- Never reuse a number, even after a book leaves the library.
+- **Never delete a row.** The next number is derived from the rows present, so
+  deleting the highest one makes the next book silently reuse it. Retire a book by
+  marking it, not by removing it.
+- Each physical copy gets its own, including duplicates of one work.
+- Numbers follow acquisition order, so the sequence doubles as the order things
+  joined the library.
+
+### Call number
+
+`<HLS class> <author code> <work mark>` — `835.2 TOL 1899`.
 
 | Part | Example | From |
 |---|---|---|
-| class | `961` | the `hls` column; 3 digits, optionally 1–3 decimals (`958.2`, `770.161`) |
-| author code | `CAR` | first 3 letters of the surname, uppercase |
-| sequence | `01` | 2 digits, counted **within that class and author code** |
+| class | `835.2` | the `hls` column; 3 digits, optionally 1–3 decimals (`958.2`, `770.161`) |
+| author code | `TOL` | first 3 letters of the surname, uppercase; the `cutter` column overrides it |
+| work mark | `1899` | the `published` column — the year the **work** first appeared, not this printing |
 
-- Never reuse a triple, even after a book leaves the library.
-- **Never delete a row.** The sequence number is derived from the rows present, so
-  deleting the last `961-CAR-xx` row makes the next book silently reuse its
-  identifier. Retire a book by marking it, not by removing it.
-- Each physical copy gets its own, including duplicates.
-- **It is a sequence, not a copy count.** It separates *any* two books sharing a
-  class and author code: a different work by the same author (`835.2-TOL-01` is
-  *Anna Karenina*, `835.2-TOL-02` is *Resurrection*), or a second author whose
-  surname also starts `CAR`. Don't read two numbers in one bucket as duplicates.
+The work mark is what makes a call number pick out one work. Without it `835.2 TOL`
+covers every Tolstoy novel in the class; with it, *Anna Karenina* is `835.2 TOL 1878`
+and *Resurrection* is `835.2 TOL 1899`, and an author's shelf runs in the order they
+wrote. `hls-labels` warns when one call number covers two different titles, and when
+`published` is blank so there is no work mark at all.
 
-The separators matter: class codes are variable length, so `HLS 9712…` could not be
-read back unambiguously. Keep the space after `HLS` and the hyphens between parts.
-
-**The identifier embeds mutable data.** Reclassifying a book, or correcting an
-author's name, makes the identifier disagree with its row — but it is already stamped
-on a card and stuck inside the book. `hls-labels` warns when they drift apart (see
-[README](README.md#the-hls-schedule)); fixing a drift means reprinting the sticker and
-the card, so prefer to classify once, carefully.
-
-**Call number:** `<HLS class> <author code>`, e.g. `810 VON` — the same first two
-parts, without the sequence number. The script derives the author code when the `cutter`
-column is blank.
+**Two copies of one work share a call number.** That is correct — they belong in the
+same place. Their accession numbers tell them apart.
 
 HLS is a **fork** of the Dewey Decimal Classification, not a renaming of it — HLS 200
 is "Spirituality and Cosmology" where DDC 200 is Religion, and HLS 0.7 has no
@@ -77,6 +92,7 @@ uploaded, nothing is synced, and no account or API key is needed.
 | Source | Gives | Notes |
 |---|---|---|
 | **Open Library** | title, subtitle, author, `printed`, `published`, publisher, pages, **DDC** | Tried first; the only one of the two with a Dewey number or a first-publication year |
+| | | DDC comes from the edition where it has one, otherwise voted from the work's editions |
 | **Google Books** | title, author, `printed`, publisher, pages | Fallback only. No DDC and no `published`. Rate-limits unauthenticated callers with HTTP 429 |
 
 ### Two dates
@@ -92,6 +108,21 @@ stays the same across every copy you might own.
 Open Library's first-publication year is **the least reliable field either service
 returns.** It gives 1956 for Slaughterhouse-Five, published 1969. Treat it as a
 suggestion to check, never as something to write unseen.
+
+### Where the DDC comes from
+
+An edition record carries a Dewey number far less often than not — every Russian
+novel in this catalogue came back without one. So the lookup falls back to the
+**work's** aggregate, which lists every number any edition carries. That list is
+dirty: *Anna Karenina* comes back as `['891.8', '[Fic]', '891.733', '891.734',
+'891.73', '823.92']`, mixing the right class with a juvenile-fiction marker, another
+Slavic literature, and `823.92` (English fiction) from a misfiled translation.
+
+The pick walks the number digit by digit and stops as soon as the matching
+candidates no longer agree by majority. That returns **the broadest number the
+editions concur on** — `891.73`, Russian fiction — rather than the most specific,
+which is as often as not the outlier. `hls-lookup` says when a number was voted on
+and prints the alternatives, because a vote is a suggestion, not an answer.
 
 ### Romanise names
 
@@ -195,7 +226,7 @@ the lookup already returns.
 a location outside its bookcase's range.
 
 **Retired column** — a book that leaves the library still has to keep its row, or its
-sequence number gets reused. A `retired` date column, blank for active books, would let
+accession number gets reused. A `retired` date column, blank for active books, would let
 `hls-labels` skip it while the number stays claimed.
 
 **Shelf-edge labels** showing each shelf's HLS range.
