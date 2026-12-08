@@ -1,9 +1,25 @@
-id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,publisher,published,location,added
-HLS-000001,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13
-HLS-000002,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07
-HLS-000003,The Count of Monte Cristo,The Count of Monte Cristo,"Dumas, Alexandre",833,,843.7,9781853267338,2002,Paperback,Wordsworth Classics,1844,,2026-12-08T11:59:26
-HLS-000004,Fathers and Children,Fathers and Children,"Turgenev, Ivan Sergeevich",835.2,,891.733,9780393927979,2007,Paperback,W. W. Norton,1862,,2026-12-08T11:59:26
-HLS-000005,Anna Karenina,Anna Karenina,"Tolstoy, Lev Nikolayevich",835.2,,891.733,9780198748847,2016,,Oxford University Press,1878,,2026-12-08T11:59:27
-HLS-000006,The Brothers Karamazov,The Brothers Karamazov,"Dostoevsky, Fyodor Mikhailovich",835.2,,891.733,9781324095101,2024,Michael R. Katz translation,Liveright,1880,,2026-12-08T11:59:27
-HLS-000007,Resurrection,Resurrection,"Tolstoy, Lev Nikolayevich",835.2,,891.733,9780199555765,2009,,Oxford University Press,1899,,2026-12-08T11:59:27
-HLS-000008,Soul and Other Stories,Soul and Other Stories,"Platonov, Andrei",835.4,,891.7342,9781590172544,2008,,New York Review Books,1935,,2026-12-08T11:59:28
+id,title,full_title,author,translator,hls,cutter,ddc,isbn,printed,edition,publisher,published,location,added
+HLS-000001,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",,813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13T00:00:00
+HLS-000002,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",,961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07T00:00:00
+HLS-000003,The Count of Monte Cristo,The Count of Monte Cristo,"Dumas, Alexandre",,833,,843.7,9781853267338,2002,"1846 Chapman & Hall translation, translator never named",Wordsworth Classics,1844,,2026-12-08T11:59:26
+HLS-000004,Fathers and Children,Fathers and Children,"Turgenev, Ivan Sergeevich",Michael R. Katz,835.2,,891.733,9780393927979,2007,Paperback,W. W. Norton,1862,,2026-12-08T11:59:26
+HLS-000005,Anna Karenina,Anna Karenina,"Tolstoy, Lev Nikolayevich",Rosamund Bartlett,835.2,,891.733,9780198748847,2016,,Oxford University Press,1878,,2026-12-08T11:59:27
+HLS-000006,The Brothers Karamazov,The Brothers Karamazov,"Dostoevsky, Fyodor Mikhailovich",Michael R. Katz,835.2,,891.733,9781324095101,2024,,Liveright,1880,,2026-12-08T11:59:27
+HLS-000007,Resurrection,Resurrection,"Tolstoy, Lev Nikolayevich",Louise Maude,835.2,,891.733,9780199555765,2009,,Oxford University Press,1899,,2026-12-08T11:59:27
+HLS-000008,Soul and Other Stories,Soul and Other Stories,"Platonov, Andrei",Robert and Elizabeth Chandler et al.,835.4,,891.7342,9781590172544,2008,,New York Review Books,1935,,2026-12-08T11:59:28
+HLS-000009,Staff Engineer,Staff Engineer: Leadership beyond the management track,"Larson, Will",,650,,,9781736417911,2021,paperback,Will Larson,2021,,2026-12-08T16:07:25
+HLS-000010,The Sirens of Titan,The Sirens of Titan,"Vonnegut, Kurt",,813,,813.54,9780385333498,2006,Dial Press trade pbk. ed.,Dial Press Trade Paperbacks,1959,,2026-12-08T16:07:49
+HLS-000011,The Georgics of Virgil,The Georgics of Virgil: Bilingual Edition,Virgil,David Ferry,838,,,9780374530310,2006,,"Farrar, Straus and Giroux",-0029,,2026-12-08T16:07:56
+HLS-000012,Kumarasambhavam,Kumarasambhavam: The Origin of the Young God,Kalidasa,Hank Heifetz,871.2,,,9780143424079,2015,,Penguin Books India,0400,,2026-12-08T16:08:03
+HLS-000013,Malgudi Days,Malgudi Days,"Narayan, R. K.",,866.3,,823.912,9780143039655,2006,,Penguin Books,1982,,2026-12-08T16:08:12
+HLS-000014,Metamorphosis and Other Stories,Metamorphosis and Other Stories,"Kafka, Franz",Donna Freed,832,,833.912,9781593080297,2003,Barnes & Noble Classics,Barnes & Noble Classics,1915,,2026-12-08T16:08:20
+HLS-000015,In Cold Blood,In Cold Blood: A True Account of a Multiple Murder and Its Consequences,"Capote, Truman",,814,,364.15230978144,9780679745587,1994,Paperback,Vintage,1965,,2026-12-08T16:08:28
+HLS-000016,Lovecraft Country,Lovecraft Country: A Novel,"Ruff, Matt",,813,,813.6,9780062292070,2016,Paperback,Harper Perennial,2016,,2026-12-08T16:08:34
+HLS-000017,The Great Gatsby,The Great Gatsby,"Fitzgerald, F. Scott",,813,,813,9780743273565,2004,Trade Paperback,Scribner,1925,,2026-12-08T16:08:40
+HLS-000018,East of Eden,East of Eden,"Steinbeck, John",,813,,813.52,9780140186390,1992,Wyatt Introduction,Penguin Books,1952,,2026-12-08T16:08:47
+HLS-000019,Songs of Innocence and Songs of Experience,Songs of Innocence and Songs of Experience,"Blake, William",,821,,,9781513268521,2020,,West Margin Press,1794,,2026-12-08T16:08:53
+HLS-000020,Lust for Life,Lust for Life,"Stone, Irving",,813,,813.52,9780452262492,1984,50th anniversary ed.,A Plume Book,1934,,2026-12-08T16:08:59
+HLS-000021,Stories of Your Life and Others,Stories of Your Life and Others,"Chiang, Ted",,813,,813.6,9781101972120,2016,First Vintage Books Edition,Vintage Books,2002,,2026-12-08T16:09:05
+HLS-000022,The Waste Land and Other Poems,The Waste Land and Other Poems,"Eliot, T. S.",,821,,,9780593313343,2021,,Knopf Doubleday Publishing Group,1922,,2026-12-08T16:09:12
+HLS-000023,Interpreter of Maladies,Interpreter of Maladies,"Lahiri, Jhumpa",,868,,813.54,9780358213260,2019,,Houghton Mifflin Harcourt,1999,,2026-12-08T16:09:18
+HLS-000024,Plays,"Plays: Ivanov, The Seagull, Uncle Vanya, Three Sisters, The Cherry Orchard","Chekhov, Anton Pavlovich",Peter Carson,835.2,,891.723,9780140447330,2002,,Penguin Classics,1887,,2026-12-08T16:09:23

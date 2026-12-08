@@ -84,7 +84,8 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 | `id` | ✓ | `HLS-000007` | Accession number. Immutable; the barcode encodes it |
 | `title` | ✓ | `Slaughterhouse-Five` | Short form; this is what prints |
 | `full_title` | | `Slaughterhouse-Five, or The Children's Crusade…` | With subtitles, for the catalogue; never printed |
-| `author` | ✓ | `Vonnegut, Kurt` | "Surname, Forename". Romanised — only cp1252 prints |
+| `author` | ✓ | `Vonnegut, Kurt` | "Surname, Forename", or one word for a mononym (`Virgil`). Romanised — only cp1252 prints |
+| `translator` | | `David Ferry` | Natural order. Printed under the author; never part of the call number |
 | `hls` | ✓ | `813` | HLS class |
 | `cutter` | | `VON` | Author code; defaults to first 3 letters of surname |
 | `ddc` | | `813.087621` | Real Dewey number, from the ISBN lookup |
@@ -92,11 +93,11 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 | `printed` | | `1975` | Year **this copy** was printed; goes with `isbn` |
 | `edition` | | `Vintage pbk` | Printing or edition, where it matters |
 | `publisher` | | `Vintage Books` | |
-| `published` | | `1974` | Year the **work** first appeared. 1969 for a 1999 Slaughterhouse-Five |
+| `published` | | `1974` | Year the **work** first appeared. 1969 for a 1999 Slaughterhouse-Five. Zero-padded for antiquity: `-0029`, `0400` |
 | `location` | | `Study – Case B` | Blank leaves a write-in line on the card |
 | `added` | | `2026-12-07T22:21:02` | ISO 8601 timestamp; drives `--recent`. Card shows the date only |
 
-Only `id`, `title`, `author` and `hls` are needed to print. The rest is catalogue
+Only `id`, `title`, `author` and `hls` are needed to print (`translator` prints when set). The rest is catalogue
 detail, which matters now that this file is the record rather than a print queue.
 
 ## Printing

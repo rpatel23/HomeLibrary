@@ -96,7 +96,14 @@ out byte-identical. If output *should* change, say what and why.
   rows present, so deleting the highest one frees it for silent reuse.
 - **`published` is load-bearing.** It is the call number's work mark; without it
   `835.2 TOL` covers every Tolstoy in the class. `check_ids()` warns when it's
-  missing and when one call number covers two titles.
+  missing and when one call number covers two titles. For antiquity it is a
+  zero-padded era year — `-0029` for the Georgics, `0400` for Kumarasambhavam.
+- **A translation shelves under its original author.** The translator lives in its
+  own `translator` column, prints under the author on the card, and is deliberately
+  **not** part of the call number. Open Library routinely returns the translator *in
+  the author field* — it gave "Ferry, David" for the Georgics — so check that before
+  it reaches a row. Mononyms (`Virgil`, `Kalidasa`) are valid authors: `hls-add`
+  demands `Surname, Forename` only for names of more than one word.
 - **Lookup records are not authoritative.** Open Library is user-edited; some entries
   carry the wrong author or a placeholder title. Show what came back and let the user
   confirm it before it reaches a card. A `ddc` with `ddc_from == "work"` was **voted
@@ -114,7 +121,8 @@ out byte-identical. If output *should* change, say what and why.
 - **`.gitattributes` must keep marking `*.pdf` and `*.png` binary.** `core.autocrlf`
   is on here, and without it git corrupts `assets/seal.png`.
 - **Checking is advisory and must stay that way.** `check_classes()`,
-  `check_ids()` and `check_text()` warn on stderr before any PDF is written, never
+  `check_ids()`, `check_text()` and `check_translator()` warn on stderr before any
+  PDF is written, never
   changing the exit code or blocking output. Classifying a book ahead of the schedule is legitimate.
   Don't turn either into a hard failure unless asked.
 - **The schedule holds no DDC numbers** — only `code`, `title`, `subcategories`. It

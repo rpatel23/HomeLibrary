@@ -15,18 +15,22 @@ Usage
   uv run hls-labels data/books.csv --sticker-barcode    # add a tiny barcode to stickers
   uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
 
-CSV columns: id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,
-             publisher,published,location,added
+CSV columns: id,title,full_title,author,translator,hls,cutter,ddc,isbn,printed,
+             edition,publisher,published,location,added
   id         Accession number, e.g. HLS-000007. Immutable; the barcode encodes it.
   hls        HLS class. With `cutter` and `published` it forms the call number,
              e.g. '835.2 TOL 1878' — where the book shelves, which may change.
   title      Short form; the one that prints. full_title is catalogue-only.
+  author     'Surname, Forename'; the author code comes from the surname
+  translator Optional, natural order ('David Ferry'). Printed under the author,
+             never part of the call number — a translation shelves under its
+             original author.
   cutter     Author code; defaults to the first 3 letters of the surname
   printed    Year of this copy; goes with isbn, edition and publisher
   published  Year the work first appeared — 1969 for a 1999 Slaughterhouse-Five
   added      ISO 8601 timestamp; drives --recent. Only the date is printed.
   location   Optional; left as a write-in line on the card when blank
-Only id, title, author and hls are used for printing; the rest is catalogue detail.
+Only id, title, author, translator and hls are printed; the rest is catalogue detail.
 """
 
 import argparse
@@ -174,6 +178,15 @@ def draw_card(c, ox, oy, b):
     y -= 1
     c.setFont("Times-Italic", 12)
     c.drawString(L, y, b["author"][:60])
+    # A translator is credited under the author, not in the call number: the
+    # Georgics shelves under Virgil whoever rendered it.
+    trans = (b.get("translator") or "").strip()
+    if trans:
+        y -= 13
+        col(MUTED)
+        c.setFont("Times-Italic", 9)
+        c.drawString(L, y, f"translated by {trans[:60]}")
+        col(INK)
     y -= 22
 
     # Classification block
@@ -411,6 +424,40 @@ def check_ids(books):
             )
 
 
+def check_translator(books):
+    """Warn when a translator looks to be hiding in `edition`.
+
+    Before `translator` existed, the only place to put one was `edition` — the
+    Karamazov row read `edition = "Michael R. Katz translation"`. That spelling
+    keeps the name off the card and out of any search of the column that is
+    supposed to hold it, so it is worth catching on the way past.
+
+    An `edition` naming a translation is fine once `translator` is filled in:
+    "which translation" is a genuine fact about an edition. It is also fine when
+    the edition says there is no name to record — the Wordsworth Monte Cristo
+    reprints an 1846 translation whose translator was never identified, so a
+    blank `translator` there is the answer, not an omission.
+
+    Advisory only, like the other checks.
+    """
+    for b in books:
+        edition = (b.get("edition") or "").strip()
+        low = edition.lower()
+        if any(p in low for p in ("never named", "unattributed", "anonymous", "unknown")):
+            continue  # the edition already explains the blank
+        if "translat" in low and not (b.get("translator") or "").strip():
+            print(
+                f"warning: {b['id']} mentions a translation in `edition` "
+                f"({edition!r}) but `translator` is empty",
+                file=sys.stderr,
+            )
+            print(
+                "  move the name to `translator` — it prints on the card and is "
+                "not part of the call number",
+                file=sys.stderr,
+            )
+
+
 def unrenderable(s):
     """The characters in `s` that the PDF's fonts cannot draw.
 
@@ -437,7 +484,7 @@ def check_text(books):
     name is the user's call, not something to guess at.
     """
     for b in books:
-        for field in ("id", "title", "author", "hls", "ddc", "location"):
+        for field in ("id", "title", "author", "translator", "hls", "ddc", "location"):
             bad = unrenderable(b.get(field) or "")
             if bad:
                 print(
@@ -451,7 +498,7 @@ def check_text(books):
                         "to an A-Z code and reprint",
                         file=sys.stderr,
                     )
-                elif field == "author":
+                elif field in ("author", "translator"):
                     print("  romanise the name", file=sys.stderr)
 
 
@@ -481,6 +528,7 @@ def main():
     check_classes(books)
     check_ids(books)
     check_text(books)
+    check_translator(books)
 
     if a.id:
         wanted = {i.strip().upper() for i in a.id}

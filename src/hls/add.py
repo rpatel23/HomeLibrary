@@ -35,6 +35,7 @@ COLUMNS = [
     "title",
     "full_title",
     "author",
+    "translator",
     "hls",
     "cutter",
     "ddc",
@@ -101,7 +102,10 @@ def build_row(rows, values):
     for required in ("title", "author", "hls"):
         if not row[required]:
             raise AddError(f"{required} is required")
-    if "," not in row["author"]:
+    # 'Surname, Forename' so the author code comes from the surname. A mononym —
+    # Virgil, Kalidasa, Homer — has nothing to invert, so one word is allowed
+    # through; two words without a comma is the mistake worth catching.
+    if "," not in row["author"] and len(row["author"].split()) > 1:
         raise AddError(f"author should be 'Surname, Forename', got {row['author']!r}")
     if not row["added"]:
         # Timestamped so `hls-labels --recent N` can pick out a batch without a

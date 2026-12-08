@@ -42,6 +42,12 @@ object*, the other says *where it goes*, and only the second is allowed to chang
 | author code | `TOL` | first 3 letters of the surname, uppercase; the `cutter` column overrides it |
 | work mark | `1899` | the `published` column — the year the **work** first appeared, not this printing |
 
+A work older than the Common Era, or one only datable to a century, is written as a
+zero-padded era year: the *Georgics* is `838 VIR -0029` and Kalidasa's
+*Kumarasambhavam* is `871.2 KAL 0400`. Four digits keep CE years sorting correctly as
+text; the handful of BCE ones sort backwards among themselves, which is a price worth
+paying to keep one format for the column.
+
 The work mark is what makes a call number pick out one work. Without it `835.2 TOL`
 covers every Tolstoy novel in the class; with it, *Anna Karenina* is `835.2 TOL 1878`
 and *Resurrection* is `835.2 TOL 1899`, and an author's shelf runs in the order they
@@ -66,6 +72,39 @@ sticker; `full_title` is the complete one with subtitles, for the catalogue. For
 *Slaughterhouse-Five* those are `Slaughterhouse-Five` and `Slaughterhouse-Five, or
 The Children's Crusade: A Duty-Dance with Death`. Only `title` is printed — a full
 title would blow the card's three-line budget.
+
+### Translations
+
+**A translation shelves under its original author**, never the translator. Ferry's
+*Georgics* is `838 VIR -0029`, not `838 FER 2005` — you look for Virgil on the shelf,
+and a second translation of the same poem belongs beside the first.
+
+So the translator gets its own column rather than going in `author`. `translator` is
+display-only: it prints under the author on the card ("translated by David Ferry")
+and takes no part in the call number. Store it in natural order, since nothing sorts
+on it.
+
+Watch for this in a lookup. Open Library frequently returns **the translator in the
+author field** — it gave "Ferry, David" for the Georgics and "Heifetz, Hank" for the
+Kumarasambhavam, with the actual poets nowhere in the record. Left uncorrected, that
+sends a book to the wrong shelf permanently.
+
+Classical authors are often mononyms. `hls-add` requires `Surname, Forename` for any
+name of more than one word, but lets a single word through unchanged, so `Virgil` and
+`Kalidasa` are valid authors and give author codes `VIR` and `KAL`.
+
+**`translator` holds the person; `edition` holds the edition.** Before this column
+existed the only place for a translator was `edition`, which is why the Karamazov row
+once read `edition = "Michael R. Katz translation"` — a spelling that keeps the name
+off the card and out of the column meant to hold it. Naming a translation in
+`edition` is still right *alongside* a filled-in `translator`, because which
+translation a printing reproduces is a fact about that printing.
+
+Sometimes there is no name to record. The Wordsworth *Monte Cristo* reprints an 1846
+Chapman & Hall translation whose translator was never identified, so its `translator`
+is blank and its `edition` says so. `hls-labels` warns when `edition` mentions a
+translation and `translator` is empty, but stays quiet when the edition explains the
+blank ("never named", "unattributed", "anonymous", "unknown").
 
 ## Adding a book
 
@@ -135,7 +174,7 @@ coming out of the printer looking fine until you read it.
 So romanise before the name reaches a row. `hls-add` refuses an author code that
 isn't ASCII letters, since that code goes into the identifier permanently;
 `hls-labels` warns about any remaining unprintable text in `id`, `title`, `author`,
-`hls`, `ddc` or `location`. `full_title` is exempt — it is never printed.
+`translator`, `hls`, `ddc` or `location`. `full_title` is exempt — it is never printed.
 
 Records are **not** authoritative. Open Library is user-edited and some entries carry
 the wrong author or a placeholder title, so confirm what comes back before it reaches
