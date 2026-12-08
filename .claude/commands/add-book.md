@@ -14,7 +14,8 @@ only about things they can't decide.
 uv run hls-lookup $ARGUMENTS
 ```
 
-- **An ISBN** returns one edition record: title, author, year, publisher, DDC.
+- **An ISBN** returns one edition record: title, author, `printed`, `published`,
+  publisher, DDC. Two dates: `printed` is this copy, `published` is the work.
 - **A title** returns candidates; pick one if it's unambiguous, otherwise include the
   choice in the single question below. Then re-run with that copy's ISBN, because
   title search reports work-level data spanning every edition.
@@ -41,6 +42,8 @@ messages. Give concrete options with the reasoning, not open prompts. Typical on
 - which edition or printing, when several match and it affects the record
 - the HLS class, when the DDC is ambiguous or maps to more than one defensible class
 - shelf location, if I haven't said and you're about to print
+- `published`, when Open Library's first-publication year looks wrong or came back
+  blank — it's the flakiest field either service returns, and Google Books has none
 
 Don't ask what the lookup already answered, and don't ask about anything the schedule
 settles. If nothing is genuinely ambiguous, skip this step and go straight to the

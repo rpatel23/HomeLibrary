@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Book metadata lookup — Open Library first, Google Books as fallback.
 
-Only used to fill in what a barcode can't tell you: title, author, year,
-publisher, edition and the DDC number that feeds the HLS class. `data/books.csv`
-is the catalog of record; nothing here writes to it.
+Only used to fill in what a barcode can't tell you: title, author, publisher,
+edition, the two dates and the DDC number that feeds the HLS class.
+`data/books.csv` is the catalog of record; nothing here writes to it.
+
+Two dates, deliberately. `printed` is the year of the copy on the shelf and comes
+from the edition record; `published` is the year the work first appeared and comes
+from the work record. They differ more often than not — a 1999 Delta paperback of
+a 1969 novel — so one field can't hold both.
 
 Usage
   uv run hls-lookup 9780394720241          # by ISBN
@@ -74,7 +79,7 @@ def year_of(v):
     """A 4-digit year from whatever a service calls a date.
 
     Open Library returns 'publish_date' as free text — '1975', '1999-01',
-    'January 1999', 'c1974' all occur — so the year column gets the year alone.
+    'January 1999', 'c1974' all occur — so the date columns get the year alone.
     """
     s = str(v or "")
     run = ""
@@ -108,14 +113,20 @@ def open_library(isbn):
     if not ed:
         return None
 
-    # The edition record carries author *keys*, so take the name from search,
-    # which returns it inline. Non-fatal if it fails: the form can fill it in.
+    # The edition record carries author *keys* and no first-publication year, so
+    # both come from search, which returns them inline for the same ISBN. One
+    # request for two facts. Non-fatal if it fails: the form can fill them in.
     author = ""
+    published = ""
     try:
-        q = urllib.parse.urlencode({"q": f"isbn:{isbn}", "fields": "author_name", "limit": 1})
+        q = urllib.parse.urlencode(
+            {"q": f"isbn:{isbn}", "fields": "author_name,first_publish_year", "limit": 1}
+        )
         hit = _get(f"https://openlibrary.org/search.json?{q}")
         if hit and hit.get("docs"):
-            author = _first(hit["docs"][0].get("author_name"))
+            doc = hit["docs"][0]
+            author = _first(doc.get("author_name"))
+            published = str(doc.get("first_publish_year") or "")
     except LookupError:
         pass
 
@@ -125,7 +136,8 @@ def open_library(isbn):
         "subtitle": (ed.get("subtitle") or "").strip(),
         "full_title": joined_title(ed.get("title"), ed.get("subtitle")),
         "author": surname_first(author),
-        "year": year_of(ed.get("publish_date")),
+        "printed": year_of(ed.get("publish_date")),
+        "published": published,
         "publisher": str(_first(ed.get("publishers"))).strip(),
         "edition": " ".join(
             str(x).strip() for x in (ed.get("edition_name"), ed.get("physical_format")) if x
@@ -138,7 +150,11 @@ def open_library(isbn):
 
 
 def google_books(isbn):
-    """Fallback record for an ISBN, or None. Carries no DDC — Google doesn't expose it."""
+    """Fallback record for an ISBN, or None.
+
+    Carries no DDC, and no first-publication year either — Google exposes neither,
+    so `published` comes back blank and has to be filled in by hand.
+    """
     q = urllib.parse.urlencode({"q": f"isbn:{isbn}"})
     d = _get(f"https://www.googleapis.com/books/v1/volumes?{q}")
     if not d or not d.get("totalItems"):
@@ -150,7 +166,8 @@ def google_books(isbn):
         "subtitle": (v.get("subtitle") or "").strip(),
         "full_title": joined_title(v.get("title"), v.get("subtitle")),
         "author": surname_first(_first(v.get("authors"))),
-        "year": year_of(v.get("publishedDate")),
+        "printed": year_of(v.get("publishedDate")),
+        "published": "",
         "publisher": (v.get("publisher") or "").strip(),
         "edition": (v.get("printType") or "").strip().title(),
         "pages": v.get("pageCount") or "",
@@ -188,8 +205,11 @@ def by_isbn(isbn):
 def search(query, limit=5):
     """Work-level candidates for a title/author query.
 
-    Year and publisher here span every edition of the work, so treat them as
-    hints: confirm the specific copy by ISBN before trusting them.
+    These describe the work, not a copy: `published` is Open Library's
+    first_publish_year and there is no `printed`, because which printing you own
+    isn't known until you give an ISBN. Treat the year as a hint — the field is
+    user-edited and demonstrably wrong on some works (it returns 1956 for
+    Slaughterhouse-Five, published 1969), so confirm it before it reaches a row.
     """
     q = urllib.parse.urlencode(
         {
@@ -206,7 +226,7 @@ def search(query, limit=5):
                 "source": "openlibrary",
                 "title": (doc.get("title") or "").strip(),
                 "author": surname_first(_first(doc.get("author_name"))),
-                "year": str(doc.get("first_publish_year") or ""),
+                "published": str(doc.get("first_publish_year") or ""),
                 "editions": doc.get("edition_count") or 0,
                 "ddc": _clean_ddc(doc.get("ddc")),
                 "ref": doc.get("key") or "",
@@ -221,7 +241,8 @@ def _show(rec):
         "subtitle",
         "full_title",
         "author",
-        "year",
+        "printed",
+        "published",
         "publisher",
         "edition",
         "pages",
@@ -265,7 +286,7 @@ def main():
                 for i, h in enumerate(hits, 1):
                     print(
                         f"  {i}. {h['title'][:50]:52} {h['author'][:24]:26} "
-                        f"{h['year']:6} {h['editions']} eds"
+                        f"{h['published']:6} {h['editions']} eds"
                     )
                 print("\nLook the chosen copy up by its ISBN for edition details.")
     except LookupError as e:

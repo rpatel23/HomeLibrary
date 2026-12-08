@@ -1,3 +1,3 @@
-id,title,full_title,author,hls,cutter,ddc,isbn,year,edition,publisher,location,added
-HLS 813-VON-01,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,,2026-11-13
-HLS 961-CAR-01,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,,2026-12-07
+id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,publisher,published,location,added
+HLS 813-VON-01,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13
+HLS 961-CAR-01,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07

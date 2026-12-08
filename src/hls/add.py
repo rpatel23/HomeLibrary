@@ -35,9 +35,10 @@ COLUMNS = [
     "cutter",
     "ddc",
     "isbn",
-    "year",
+    "printed",
     "edition",
     "publisher",
+    "published",
     "location",
     "added",
 ]
@@ -156,7 +157,16 @@ def interactive(rows):
             print("  no record found; falling back to manual entry")
         else:
             print(f"  found via {rec['source']}:")
-            for k in ("title", "subtitle", "author", "year", "publisher", "edition", "ddc"):
+            for k in (
+                "title",
+                "subtitle",
+                "author",
+                "printed",
+                "published",
+                "publisher",
+                "edition",
+                "ddc",
+            ):
                 if rec.get(k):
                     print(f"    {k:10} {rec[k]}")
             values.update(
@@ -165,7 +175,8 @@ def interactive(rows):
                     "title": rec["title"],
                     "full_title": rec["full_title"],
                     "author": rec["author"],
-                    "year": rec["year"],
+                    "printed": rec["printed"],
+                    "published": rec["published"],
                     "publisher": rec["publisher"],
                     "edition": rec["edition"],
                     "ddc": rec["ddc"],
@@ -177,7 +188,8 @@ def interactive(rows):
         "Full title with subtitle", values.get("full_title", "") or values.get("title", "")
     )
     values["author"] = _ask("Author (Surname, Forename)", values.get("author", ""))
-    values["year"] = _ask("Year", values.get("year", ""))
+    values["printed"] = _ask("Year this copy was printed", values.get("printed", ""))
+    values["published"] = _ask("Year the work first appeared", values.get("published", ""))
     values["publisher"] = _ask("Publisher", values.get("publisher", ""))
     values["edition"] = _ask("Edition / printing", values.get("edition", ""))
     values["isbn"] = _ask("ISBN", values.get("isbn", ""))
@@ -231,7 +243,16 @@ def main():
                     raise AddError(
                         f"no record for ISBN {a.isbn}; pass --title and --author yourself"
                     )
-                for k in ("title", "full_title", "author", "year", "publisher", "edition", "ddc"):
+                for k in (
+                    "title",
+                    "full_title",
+                    "author",
+                    "printed",
+                    "published",
+                    "publisher",
+                    "edition",
+                    "ddc",
+                ):
                     if not values.get(k):
                         values[k] = rec[k]
                 print(

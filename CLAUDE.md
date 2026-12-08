@@ -37,7 +37,7 @@ uv run hls-labels data/books.csv --id "HLS 961-CAR-01"
 uv run ruff check .      # or --fix
 uv run ruff format .
 
-uv run hls-lookup 9780394720241                  # ISBN -> title, author, year, DDC
+uv run hls-lookup 9780394720241                  # ISBN -> title, author, dates, DDC
 uv run hls-add --isbn … --hls 961 --dry-run      # derive the id, print, write nothing
 uv run hls-add --isbn … --hls 961                # append the row
 ```

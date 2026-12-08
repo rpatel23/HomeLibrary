@@ -31,7 +31,7 @@ Forward slashes, and quote it — the filename contains a space. `.env` is gitig
 
 ```bash
 uv run hls-add --interactive                          # prompts through every field
-uv run hls-lookup 9780394720241                       # ISBN -> title, author, year, DDC
+uv run hls-lookup 9780394720241                       # ISBN -> title, author, dates, DDC
 uv run hls-lookup "power broker caro"                 # title search, lists candidates
 uv run hls-add --isbn 9780394720241 --hls 961         # lookup fills the rest, appends
 uv run hls-add --title … --author "Caro, Robert A." --hls 961 --dry-run
@@ -89,9 +89,10 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 | `cutter` | | `VON` | Author code; defaults to first 3 letters of surname |
 | `ddc` | | `813.087621` | Real Dewey number, from the ISBN lookup |
 | `isbn` | | `9780394720241` | Of the copy on the shelf; re-runs a lookup later |
-| `year` | | `1975` | Publication year of that copy |
+| `printed` | | `1975` | Year **this copy** was printed; goes with `isbn` |
 | `edition` | | `Vintage pbk` | Printing or edition, where it matters |
 | `publisher` | | `Vintage Books` | |
+| `published` | | `1974` | Year the **work** first appeared. 1969 for a 1999 Slaughterhouse-Five |
 | `location` | | `Study – Case B` | Blank leaves a write-in line on the card |
 | `added` | | `2026-12-07T22:21:02` | ISO 8601 timestamp; drives `--recent`. Card shows the date only |
 

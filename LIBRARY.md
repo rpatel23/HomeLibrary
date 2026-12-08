@@ -56,7 +56,7 @@ title would blow the card's three-line budget.
 `data/books.csv` is the **catalog of record** — there is no second system to keep in
 step with it.
 
-1. **Look the ISBN up** to get the title, author, year, publisher and DDC number:
+1. **Look the ISBN up** to get the title, author, dates, publisher and DDC number:
    `uv run hls-lookup 9780394720241`.
 2. **Classify.** Derive the HLS class from the DDC number (813.087621 → 810). This is
    a manual judgement — the schedule lists valid classes but records no DDC
@@ -75,8 +75,22 @@ uploaded, nothing is synced, and no account or API key is needed.
 
 | Source | Gives | Notes |
 |---|---|---|
-| **Open Library** | title, subtitle, author, year, publisher, pages, **DDC** | Tried first; the only one of the two with a Dewey number |
-| **Google Books** | title, author, year, publisher, pages | Fallback only. Rate-limits unauthenticated callers with HTTP 429 |
+| **Open Library** | title, subtitle, author, `printed`, `published`, publisher, pages, **DDC** | Tried first; the only one of the two with a Dewey number or a first-publication year |
+| **Google Books** | title, author, `printed`, publisher, pages | Fallback only. No DDC and no `published`. Rate-limits unauthenticated callers with HTTP 429 |
+
+### Two dates
+
+`printed` is the year of the **copy on the shelf**; `published` is the year the
+**work** first appeared. They usually differ — a 1999 Delta paperback of a 1969
+novel — and they come from different records, so one field can't serve both.
+
+`printed` belongs with `isbn`, `edition` and `publisher`: those four describe one
+physical object and must agree with each other. `published` describes the work and
+stays the same across every copy you might own.
+
+Open Library's first-publication year is **the least reliable field either service
+returns.** It gives 1956 for Slaughterhouse-Five, published 1969. Treat it as a
+suggestion to check, never as something to write unseen.
 
 Records are **not** authoritative. Open Library is user-edited and some entries carry
 the wrong author or a placeholder title, so confirm what comes back before it reaches

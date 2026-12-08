@@ -15,11 +15,13 @@ Usage
   uv run hls-labels data/books.csv --sticker-barcode    # add a tiny barcode to stickers
   uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
 
-CSV columns: id,title,full_title,author,hls,cutter,ddc,isbn,year,edition,publisher,
-             location,added
+CSV columns: id,title,full_title,author,hls,cutter,ddc,isbn,printed,edition,
+             publisher,published,location,added
   id         Key identifier, e.g. HLS 961-CAR-01 — class, author code, copy number
   title      Short form; the one that prints. full_title is catalogue-only.
   cutter     Author code; defaults to the first 3 letters of the surname
+  printed    Year of this copy; goes with isbn, edition and publisher
+  published  Year the work first appeared — 1969 for a 1999 Slaughterhouse-Five
   added      ISO 8601 timestamp; drives --recent. Only the date is printed.
   location   Optional; left as a write-in line on the card when blank
 Only id, title, author and hls are used for printing; the rest is catalogue detail.
