@@ -7,6 +7,22 @@ shouldn't become one. **Keep it lightweight**: resist adding dependencies, layer
 config or abstraction. The deliverable is ink on paper, so a change that looks fine
 in a diff can still ruin a sheet of label stock.
 
+## Status: NOT LIVE
+
+**Nothing has been printed yet** — not one card, not one sticker. I will tell you
+explicitly when I begin printing; until I do, assume this is still true, and don't
+infer otherwise from the catalogue's size or from a generated PDF.
+
+While not live, **everything is open to change, accession numbers included.** Rows
+may be renumbered, reordered or deleted. Propose structural changes freely rather
+than working around the numbering — this is the cheap moment to get it wrong, so
+say so if you think the scheme is wrong.
+
+The day the first sheet goes through the printer, that stops: the rules below about
+never reusing a number and never deleting a row become absolute, because a sticker
+glued inside a book cannot be corrected. Update this section when the status
+changes.
+
 ## How to work here
 
 **This is an interactive, closely-monitored workflow. Ask instead of assuming.** At a
@@ -93,7 +109,9 @@ out byte-identical. If output *should* change, say what and why.
   book. Don't reintroduce that.
 - **Accession numbers are never reused**, even when a book leaves. Don't renumber
   `data/books.csv`, and **never delete a row** — the next number is derived from the
-  rows present, so deleting the highest one frees it for silent reuse.
+  rows present, so deleting the highest one frees it for silent reuse. *Suspended
+  while the status above reads NOT LIVE:* with nothing printed there is no sticker
+  to invalidate, so renumbering is allowed until I say printing has begun.
 - **`published` is load-bearing.** It is the call number's work mark; without it
   `835.2 TOL` covers every Tolstoy in the class. `check_ids()` warns when it's
   missing and when one call number covers two titles. For antiquity it is a
