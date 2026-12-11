@@ -168,6 +168,21 @@ the barcode encodes the same garbage. Open Library hands back Cyrillic and diacr
 (`Andreĭ`) routinely, so this is the check that stops a sheet printing wrong while
 looking fine. `full_title` is exempt; it is never printed.
 
+And it checks the one column you fill in by hand:
+
+```
+warning: HLS-000031 has `acquired` = 'March 2024', which is not a date
+  write only the precision you have: 2009, 2009-06 or 2009-06-14. Leave it
+  blank if you don't know
+```
+
+`acquired` is read with a slice, not a parser — the first ten characters go on the
+card — so a value this tool can't read fails quietly rather than loudly: `March
+2024` prints as written, and `bought circa 2009` prints as `bought cir`. The check
+also catches a date that is well-formed but impossible (`2024-02-30`) or still in
+the future, both of which are typos in practice. A **blank** draws no warning: it
+means the date is unknown, which is a better answer than a year you made up.
+
 All of these are **advisory** — they never block printing or change the exit code,
 since you may be classifying a book ahead of the schedule. But a warning is nearly
 always a typo. If `HLS_SCHEDULE_PATH` is unset the class check is skipped silently;

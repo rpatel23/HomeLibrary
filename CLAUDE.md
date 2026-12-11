@@ -144,11 +144,11 @@ out byte-identical. If output *should* change, say what and why.
   imported `inch`, not raw point values.
 - **`.gitattributes` must keep marking `*.pdf` and `*.png` binary.** `core.autocrlf`
   is on here, and without it git corrupts `assets/seal.png`.
-- **Checking is advisory and must stay that way.** `check_classes()`,
-  `check_ids()`, `check_text()` and `check_translator()` warn on stderr before any
-  PDF is written, never
-  changing the exit code or blocking output. Classifying a book ahead of the schedule is legitimate.
-  Don't turn either into a hard failure unless asked.
+- **Checking is advisory and must stay that way.** `check_classes()`, `check_ids()`,
+  `check_text()`, `check_translator()` and `check_acquired()` warn on stderr before
+  any PDF is written, never changing the exit code or blocking output. Classifying a
+  book ahead of the schedule is legitimate, and so is a blank date. Don't turn any
+  of them into a hard failure unless asked.
 - **The schedule holds no DDC numbers** — only `code`, `title`, `subcategories`. It
   can't map DDC to HLS, and HLS is a fork of DDC rather than a renaming, so don't
   write code assuming they correspond.

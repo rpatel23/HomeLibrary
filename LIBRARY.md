@@ -178,6 +178,12 @@ them freely. A blank falls back to `added` on the card, so the card always says
 something — but a blank in the file means **unknown**, and that is a better answer
 than a year you invented.
 
+`hls-labels` warns when `acquired` holds something it can't read, which matters more
+here than elsewhere: the value is sliced, not parsed, so prose doesn't fail — it
+just prints. `March 2024` goes on the card as written and `bought circa 2009` comes
+out as `bought cir`. The check also catches an impossible date like `2024-02-30` and
+anything dated in the future. A blank is never warned about.
+
 ### Where the DDC comes from
 
 An edition record carries a Dewey number far less often than not — every Russian

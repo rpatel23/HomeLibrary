@@ -39,6 +39,7 @@ Only id, title, author, translator and hls are printed; the rest is catalogue de
 
 import argparse
 import csv
+import datetime as dt
 import sys
 
 from reportlab.graphics.barcode import code128
@@ -464,6 +465,83 @@ def check_translator(books):
             )
 
 
+def check_acquired(books):
+    """Warn when `acquired` is not a date the card can print.
+
+    `acquired` is the one column filled in by hand rather than by `hls-add`, so it
+    is the one that collects prose. It is read with a plain slice, not a parser:
+    the first ten characters are drawn on the card and the rest is dropped. That
+    is deliberate — it lets one column hold '2009', '2009-06' and a full timestamp
+    at once — but it means a value this tool cannot read fails quietly. 'March
+    2024' prints as 'March 2024', and 'bought circa 2009' prints as 'bought cir'.
+
+    So the shapes are checked rather than assumed:
+
+        2009            the year, and nothing more is claimed
+        2009-06         the month
+        2009-06-14      the day
+        2009-06-14T...  a full timestamp, as hls-add writes it
+
+    Blank is not a problem. It means the date is unknown, which is a better answer
+    than an invented year, and the card falls back to `added`.
+
+    A date that is well-formed but impossible — 2024-02-30, or a year still in the
+    future — is also worth a word, since the likeliest cause is a typo in a column
+    where every value was typed out by hand.
+
+    Advisory only, like the other checks: warns and gets out of the way.
+    """
+    shapes = (
+        ("%Y", 4),
+        ("%Y-%m", 7),
+        ("%Y-%m-%d", 10),
+        ("%Y-%m-%dT%H:%M:%S", 19),
+    )
+    this_year = dt.date.today().year
+    for b in books:
+        raw = b.get("acquired") or ""
+        v = raw.strip()
+        if not v:
+            continue  # unknown, deliberately
+        if raw != v:
+            print(
+                f"warning: {b['id']} has whitespace around `acquired` ({raw!r})",
+                file=sys.stderr,
+            )
+        # The shape is picked by length, so screen out prose first: 'March 2024'
+        # is ten characters and would otherwise be reported as an impossible day
+        # rather than as not a date at all.
+        digits_only = set(v) <= set("0123456789-T:")
+        fmt = next((f for f, n in shapes if len(v) == n), None) if digits_only else None
+        if fmt is None:
+            print(
+                f"warning: {b['id']} has `acquired` = {v!r}, which is not a date "
+                f"({b['title'][:40]})",
+                file=sys.stderr,
+            )
+            print(
+                "  write only the precision you have: 2009, 2009-06 or 2009-06-14. "
+                "Leave it blank if you don't know",
+                file=sys.stderr,
+            )
+            continue
+        try:
+            dt.datetime.strptime(v, fmt)
+        except ValueError:
+            print(
+                f"warning: {b['id']} has `acquired` = {v!r}, which is not a real "
+                f"date ({b['title'][:40]})",
+                file=sys.stderr,
+            )
+            continue
+        if int(v[:4]) > this_year:
+            print(
+                f"warning: {b['id']} has `acquired` = {v!r}, which is in the future "
+                f"({b['title'][:40]})",
+                file=sys.stderr,
+            )
+
+
 def unrenderable(s):
     """The characters in `s` that the PDF's fonts cannot draw.
 
@@ -535,6 +613,7 @@ def main():
     check_ids(books)
     check_text(books)
     check_translator(books)
+    check_acquired(books)
 
     if a.id:
         wanted = {i.strip().upper() for i in a.id}
