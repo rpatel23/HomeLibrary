@@ -212,12 +212,21 @@ search box. Two sequences:
 
 48 books come to 7 pages. `--no-index` drops the second sequence.
 
-**Navy marks the classification, black the book.** A class code and a call number
-are both short monospace strings starting with the same digits, so on a dense page
-they read as the same kind of thing — colour is what separates a shelf's address
-from a book's. It's the viewer's own accent, so page and screen agree, and it is
-dark enough that a black-and-white printer renders it near-black rather than a grey
-lighter than the body text.
+**A class heading and a book look nothing alike**, which takes three cues, because
+a class code and a call number are both short bold monospace strings beginning with
+the same digits:
+
+- **shape** — the class code is reversed out of a solid navy chip on a tinted band.
+  It is the only white text in the document; a call number is never in a box.
+- **position** — the heading starts at the left margin and the books are indented
+  inside it, so the two never share a column. This is the cue that survives a
+  photocopier.
+- **colour** — navy for the classification, black for the book, using the viewer's
+  own `#000080` accent so page and screen agree.
+
+Navy rather than something brighter because this gets printed: it stays near-black
+in greyscale, where a lighter colour would come out weaker than the body text and
+invert the hierarchy it was meant to create.
 
 Unlike the viewer, this runs in Python, so it reads `HLS_SCHEDULE_PATH` directly and
 titles each section with its whole trail — `100 Philosophy, Psychology, and Samskara

@@ -50,18 +50,29 @@ from hls.viewer import ancestry
 PAGE_W, PAGE_H = letter
 MARGIN = 0.62 * inch
 CALL_W = 1.18 * inch  # the left column the call numbers line up in
+BOOK_INDENT = 0.22 * inch  # books sit inside the class heading, never level with it
 INK = (0.1, 0.1, 0.1)
 MUTED = (0.42, 0.42, 0.42)
 RULE = (0.72, 0.72, 0.72)
 
-# Navy marks the classification, black the book. A class code and a call number are
-# both short monospace strings beginning with the same digits, so on a dense page
-# they read as the same kind of thing; colour is what separates a shelf's address
-# from a book's. It is the viewer's own accent (#000080), so the page and the screen
-# agree. Dark enough that a mono printer renders it near-black rather than a grey
-# lighter than the body text, which would invert the hierarchy.
+# A class code and a book's call number are both short bold monospace strings that
+# begin with the same digits, so telling them apart needs more than one signal.
+# Three, none of which depends on the others surviving:
+#
+#   shape     the class code is reversed out of a solid navy chip, the only white
+#             text on the page; a call number is never in a box
+#   position  the heading starts at the margin and the books are indented inside
+#             it, so the two never share a column — this one survives photocopying
+#   colour    navy for the classification, black for the book, matching the
+#             viewer's #000080 accent so page and screen agree
+#
+# Navy rather than a brighter hue because this is printed: it stays near-black in
+# greyscale, where a lighter colour would come out weaker than the body text and
+# invert the hierarchy. The band is light enough to print as a faint grey.
 NAVY = (0, 0, 0.5)
-NAVY_MUTED = (0.3, 0.3, 0.46)
+NAVY_MUTED = (0.28, 0.28, 0.45)
+BAND = (0.886, 0.902, 0.957)
+WHITE = (1, 1, 1)
 
 BODY = "Helvetica"
 BOLD = "Helvetica-Bold"
@@ -226,39 +237,56 @@ def section_head(p, label, break_page):
 
 
 def class_head(p, code, titles, trail):
-    """A class heading, kept with whatever follows it."""
-    p.need(46)
-    c = p.c
-    # The rule carries the colour too, so the heading still separates itself from
-    # the book above it when the page is printed in black and white.
-    c.setStrokeColorRGB(*NAVY)
-    c.setLineWidth(0.6)
-    c.line(p.left, p.y + 4, PAGE_W - MARGIN, p.y + 4)
+    """A class heading, kept with whatever follows it.
 
+    A tinted band the width of the text, with the class code reversed out of a
+    solid navy chip at the left. The chip is the only white text in the document,
+    and the band is the only tinted area, so a heading cannot be read as a book.
+    """
+    p.need(54)
+    c = p.c
+    band_h = 16
+    top = p.y + 2
+
+    c.setFillColorRGB(*BAND)
+    c.rect(p.left, top - band_h, p.width, band_h, stroke=0, fill=1)
+    chip_w = c.stringWidth(code, MONO, 10.5) + 11
     c.setFillColorRGB(*NAVY)
-    c.setFont(MONO, 10)
-    c.drawString(p.left, p.y - 10, code)
-    c.setFont(BOLD, 10.5)
-    c.drawString(p.left + CALL_W, p.y - 10, titles or "Unlisted class")
-    h = 22
+    c.rect(p.left, top - band_h, chip_w, band_h, stroke=0, fill=1)
+
+    base = top - band_h + 4.8
+    c.setFillColorRGB(*WHITE)
+    c.setFont(MONO, 10.5)
+    c.drawString(p.left + 5.5, base, code)
+    c.setFillColorRGB(*NAVY)
+    c.setFont(BOLD, 11)
+    c.drawString(p.left + chip_w + 7, base, titles or "Unlisted class")
+    h = 24
     if trail:
         c.setFillColorRGB(*NAVY_MUTED)
         c.setFont(BODY, 7.5)
-        c.drawString(p.left + CALL_W, p.y - 20, trail)
-        h = 31
+        c.drawString(p.left + chip_w + 7, p.y - 22, trail)
+        h = 34
     p.gap(h)
 
 
 def book_block(p, b):
-    """One book: title, author, then a line of publication and provenance."""
+    """One book: title, author, then a line of publication and provenance.
+
+    Indented by BOOK_INDENT, so a call number never starts in the same column as
+    the class code above it. That is the cue that survives a photocopier.
+    """
     c = p.c
-    tw = p.width - CALL_W - 0.75 * inch  # room for the id, right-aligned
+    left = p.left + BOOK_INDENT
+    text = left + CALL_W
+    avail = PAGE_W - MARGIN - text
+    tw = avail - 0.75 * inch  # room for the id, right-aligned
     title_lines = wrap(c, b.get("title"), BOLD, 9.5, tw)
 
     people = (b.get("author") or "").strip()
     if b.get("translator"):
         people += f"  ·  translated by {b['translator'].strip()}"
-    people_lines = wrap(c, people, BODY, 8.5, p.width - CALL_W)
+    people_lines = wrap(c, people, BODY, 8.5, avail)
 
     bits = []
     if year_text(b.get("published")):
@@ -275,7 +303,7 @@ def book_block(p, b):
         bits.append(f"Acquired {acquired_date(b)}")
     if (b.get("location") or "").strip():
         bits.append(b["location"].strip())
-    meta_lines = wrap(c, "  ·  ".join(bits), BODY, 8, p.width - CALL_W)
+    meta_lines = wrap(c, "  ·  ".join(bits), BODY, 8, avail)
 
     h = 11.5 * len(title_lines) + 10.5 * len(people_lines) + 10 * len(meta_lines) + 7
     p.need(h)
@@ -283,7 +311,7 @@ def book_block(p, b):
 
     c.setFillColorRGB(*INK)
     c.setFont(MONO, 8.5)
-    c.drawString(p.left, y - 9, call_number(b))
+    c.drawString(left, y - 9, call_number(b))
     c.setFont(MONO_LIGHT, 7.5)
     c.setFillColorRGB(*MUTED)
     c.drawRightString(PAGE_W - MARGIN, y - 9, (b.get("id") or "").strip())
@@ -291,18 +319,18 @@ def book_block(p, b):
     c.setFillColorRGB(*INK)
     c.setFont(BOLD, 9.5)
     for line in title_lines:
-        c.drawString(p.left + CALL_W, y - 9, line)
+        c.drawString(text, y - 9, line)
         y -= 11.5
 
     c.setFont(BODY, 8.5)
     for line in people_lines:
-        c.drawString(p.left + CALL_W, y - 8, line)
+        c.drawString(text, y - 8, line)
         y -= 10.5
 
     c.setFillColorRGB(*MUTED)
     c.setFont(BODY, 8)
     for line in meta_lines:
-        c.drawString(p.left + CALL_W, y - 8, line)
+        c.drawString(text, y - 8, line)
         y -= 10
 
     p.gap(h)
