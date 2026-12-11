@@ -114,8 +114,11 @@ button:active {
 
 /* ── Sidebar ── */
 #sidebar {
-  width: 230px;
-  min-width: 230px;
+  /* STYLE.md specifies 230px. Widened deliberately: the HLS tree indents four
+     levels deep and carries a code and a count on top of the title, which 230px
+     clips. Don't put it back without looking at 835.2 at full depth. */
+  width: 260px;
+  min-width: 260px;
   background: #fff;
   border-right: 2px solid #808080;
   overflow-y: auto;
@@ -146,6 +149,7 @@ button:active {
   white-space: nowrap;
   overflow: hidden;
   user-select: none;
+  padding-right: 8px;   /* or the count sits hard against the edge and reads as clipped */
 }
 .tree-item:hover { background: #d4e8ff; }
 .tree-item.active { background: #000080; color: #fff; }
@@ -168,12 +172,19 @@ button:active {
   margin-right: 4px;
   flex-shrink: 0;
 }
-.tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* min-width:0 makes the title the only thing that gives way on a tight row, so it
+   ellipsises instead of pushing the count out of the item's hidden overflow. */
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
 .tree-count {
   color: #666;
   font-family: "Courier New", monospace;
   font-size: 10px;
-  margin-left: 4px;
+  margin-left: 6px;
   flex-shrink: 0;
 }
 .tree-children { display: none; }
