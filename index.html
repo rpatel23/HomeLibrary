@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Home Library :: HLS Shelf Catalogue</title>
+<!--
+  A read-only browser for data/books.csv. It fetches the catalogue of record
+  directly, so there is no copy to keep in step and nothing here can contradict
+  what is printed on the stickers. Class titles come from classes.json, written by
+  `uv run hls-viewer` from the schedule outside this repo.
+
+  Visual language follows MediaAnnex's STYLE.md: Windows 2000 / XP Classic shell.
+  No border-radius, no shadows, no transitions, no web fonts, Unicode for icons.
+-->
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Base ── */
+body {
+  font-family: Tahoma, Verdana, "MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  background: #d4d0c8;
+  color: #000;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Title bar ── */
+#titlebar {
+  background: linear-gradient(to right, #000080 0%, #1084d0 100%);
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  user-select: none;
+}
+#titlebar .sub { font-weight: normal; font-size: 10px; color: #aad4ff; }
+
+/* ── Toolbar ── */
+#toolbar {
+  background: #d4d0c8;
+  border-bottom: 1px solid #808080;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tb-label {
+  color: #555;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  user-select: none;
+  flex-shrink: 0;
+}
+.tb-sep {
+  width: 1px;
+  height: 16px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+#breadcrumb { font-size: 11px; color: #444; flex: 1; min-width: 0; }
+#breadcrumb span.crumb { color: #000080; cursor: pointer; }
+#breadcrumb span.crumb:hover { text-decoration: underline; }
+
+/* ── Controls ── */
+input[type=text], select {
+  font-family: Tahoma, Verdana, "MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  background: #fff;
+  color: #000;
+  padding: 2px 4px;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+  outline: none;
+}
+input[type=text] { width: 230px; }
+input[type=text]::placeholder { color: #aaa; }
+button {
+  font-family: Tahoma, Verdana, "MS Sans Serif", Arial, sans-serif;
+  font-size: 11px;
+  background: #d4d0c8;
+  color: #000;
+  padding: 3px 10px;
+  cursor: pointer;
+  user-select: none;
+  border-top: 1px solid #fff;
+  border-left: 1px solid #fff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+}
+button:hover { background: #c0c0c0; }
+button:active {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+}
+
+/* ── Main layout ── */
+#layout { display: flex; flex: 1; min-height: 0; }
+
+/* ── Sidebar ── */
+#sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: #fff;
+  border-right: 2px solid #808080;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#sidebar-header {
+  background: #d4d0c8;
+  border-bottom: 1px solid #808080;
+  padding: 3px 6px;
+  font-weight: bold;
+  font-size: 10px;
+  color: #444;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  user-select: none;
+}
+#tree { padding: 2px 0; flex: 1; }
+
+/* ── Tree nodes ── */
+.tree-item {
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+}
+.tree-item:hover { background: #d4e8ff; }
+.tree-item.active { background: #000080; color: #fff; }
+.tree-item.active .tree-code { color: #aad4ff; }
+.tree-item.active .tree-toggle { color: #aad4ff; }
+.tree-item.active .tree-count { color: #aad4ff; }
+.tree-toggle {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 9px;
+  padding-top: 1px;
+  color: #555;
+}
+.tree-code {
+  color: #000080;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-count {
+  color: #666;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+.tree-children { display: none; }
+.tree-children.open { display: block; }
+
+/* ── Content panel ── */
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  background: #ece9d8;
+  min-width: 0;
+}
+.status-msg { color: #555; padding: 20px; font-size: 12px; line-height: 1.6; }
+.status-msg code {
+  font-family: "Courier New", monospace;
+  background: #fff;
+  padding: 1px 4px;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+}
+
+/* ── Class header ── */
+.class-header {
+  background: #d4d0c8;
+  border-top: 1px solid #fff;
+  border-left: 1px solid #fff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  padding: 3px 8px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  user-select: none;
+}
+.class-header:first-child { margin-top: 0; }
+.class-code {
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  color: #000080;
+  font-weight: bold;
+}
+.class-title { font-size: 12px; font-weight: bold; }
+.class-parent { font-size: 10px; color: #666; margin-left: auto; }
+.class-group { margin-bottom: 12px; }
+
+/* ── Book rows ── */
+.book {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  line-height: 16px;
+}
+.book:hover { background: #ddeeff; border: 1px solid #0000cc; }
+.call {
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  color: #000080;
+  background: #fff;
+  padding: 1px 4px;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.bk-title {
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-author { color: #444; flex-shrink: 0; }
+.bk-meta {
+  color: #666;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.bk-trans { color: #666; font-size: 10px; flex-shrink: 0; }
+
+/* ── Detail view ── */
+.back-btn {
+  display: inline-block;
+  background: #d4d0c8;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  user-select: none;
+  border-top: 1px solid #fff;
+  border-left: 1px solid #fff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+}
+.back-btn:hover { background: #c0c0c0; }
+.detail-panel {
+  background: #d4d0c8;
+  border: 1px solid #808080;
+  border-bottom: 2px solid #404040;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.detail-title { font-size: 15px; font-weight: bold; line-height: 18px; }
+.detail-sub { font-size: 11px; color: #444; margin-top: 2px; }
+.detail-full {
+  background: #fff;
+  padding: 4px 6px;
+  margin-top: 6px;
+  line-height: 1.5;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+}
+.detail-ids { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+.sect-label {
+  font-size: 10px;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: bold;
+  margin: 12px 0 4px;
+  user-select: none;
+}
+table.fields { border-collapse: collapse; width: 100%; max-width: 640px; }
+table.fields th, table.fields td {
+  text-align: left;
+  vertical-align: top;
+  padding: 2px 8px 2px 0;
+  line-height: 15px;
+}
+table.fields th {
+  width: 120px;
+  font-weight: normal;
+  color: #555;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+table.fields tr { border-bottom: 1px solid #dcd8cc; }
+.mono { font-family: "Courier New", monospace; font-size: 10px; }
+.blank { color: #aaa; }
+
+/* ── Status bar ── */
+#statusbar {
+  background: #d4d0c8;
+  border-top: 1px solid #fff;
+  padding: 2px 4px;
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  user-select: none;
+}
+#statusbar .panel {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+  padding: 1px 6px;
+  color: #444;
+  font-size: 10px;
+  white-space: nowrap;
+}
+#statusbar .panel.grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: #d4d0c8; }
+::-webkit-scrollbar-thumb { background: #a0a0a0; border: 2px solid #d4d0c8; }
+::-webkit-scrollbar-thumb:hover { background: #808080; }
+</style>
+</head>
+<body>
+
+<div id="titlebar">
+  <span>&#9724; Home Library</span>
+  <span class="sub">HLS Shelf Catalogue</span>
+</div>
+
+<div id="toolbar">
+  <span class="tb-label">LOCATION:</span>
+  <span id="breadcrumb"></span>
+  <span class="tb-sep"></span>
+  <span class="tb-label">SORT:</span>
+  <select id="sort">
+    <option value="shelf">Shelf order</option>
+    <option value="title">Title</option>
+    <option value="author">Author</option>
+    <option value="acquired">Acquired, newest</option>
+    <option value="id">Accession number</option>
+  </select>
+  <span class="tb-sep"></span>
+  <span class="tb-label">FIND:</span>
+  <input type="text" id="q" placeholder="author:tolstoy, class:813, 1960s&hellip;" autocomplete="off" spellcheck="false">
+  <button type="button" id="clear">Clear</button>
+</div>
+
+<div id="layout">
+  <div id="sidebar">
+    <div id="sidebar-header">HLS Classification</div>
+    <div id="tree"><div class="status-msg">Loading&hellip;</div></div>
+  </div>
+  <div id="content">
+    <div class="status-msg">Loading the catalogue&hellip;</div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <span class="panel grow" id="st-scope">&nbsp;</span>
+  <span class="panel" id="st-count">&nbsp;</span>
+  <span class="panel" id="st-sched">&nbsp;</span>
+</div>
+
+<script>
+"use strict";
+
+// ─────────────────────────────────────────────────────────── data
+
+// A real CSV parser, not a split on commas: titles carry commas and every author
+// is stored "Surname, Forename".
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else { quoted = false; }
+      } else { field += ch; }
+    } else if (ch === '"') { quoted = true; }
+    else if (ch === ",") { row.push(field); field = ""; }
+    else if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+    else { field += ch; }
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  if (!rows.length) return [];
+  const head = rows.shift().map(h => h.trim());
+  return rows.filter(r => r.length > 1).map(r => {
+    const o = {};
+    head.forEach((h, i) => { o[h] = (r[i] || "").trim(); });
+    return o;
+  });
+}
+
+// ─────────────────────────────────────────── identifiers, mirroring labels.py
+
+// Keep these three in step with labels.py. What the page shows for a book has to
+// be what its sticker says, or the viewer becomes a second opinion.
+function cutterFor(b) {
+  if (b.cutter) return b.cutter.toUpperCase();
+  const surname = (b.author || "").split(",")[0].trim();
+  return surname.replace(/[^A-Za-zÀ-ɏ]/g, "").slice(0, 3).toUpperCase();
+}
+function callNumber(b) {
+  return [b.hls, cutterFor(b), b.published].filter(p => p).join(" ");
+}
+function identText(b) {
+  const i = (b.id || "").trim();
+  for (const sep of [" ", "-"]) {
+    const at = i.indexOf(sep);
+    if (at !== -1) return i.slice(0, at).toUpperCase() + " " + i.slice(at + 1).trim();
+  }
+  return "HLS " + i;
+}
+
+// `published` is a zero-padded era year for antiquity: -0441, 0400. The call
+// number shows it raw, because that is what is printed on the label; prose spells
+// it out instead of leaving the reader to decode it.
+function yearText(v) {
+  v = (v || "").trim();
+  if (!v) return "";
+  if (v[0] === "-") {
+    const n = parseInt(v.slice(1), 10);
+    return isNaN(n) ? v : n + " BCE";
+  }
+  const n = parseInt(v, 10);
+  if (isNaN(n)) return v;
+  return n < 1000 ? n + " CE" : String(n);
+}
+function yearNum(v) {
+  v = (v || "").trim();
+  if (!v) return 99999;           // undated sorts last
+  const n = parseInt(v.replace(/^-0*/, "-").replace(/^0+(?=\d)/, ""), 10);
+  return isNaN(n) ? 99999 : n;
+}
+function classNum(code) {
+  const n = parseFloat(code);
+  return isNaN(n) ? 9999 : n;
+}
+
+// ─────────────────────────────────────────────────────────── state
+
+let BOOKS = [];
+let CLASSES = { titles: {}, paths: {}, schedule_version: "" };
+let scope = null;        // selected class code, null = everything
+let open = new Set();    // expanded tree codes
+let detail = null;       // book being shown in full
+let query = "";
+let sortBy = "shelf";
+
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function titleOf(code) { return CLASSES.titles[code] || ""; }
+function pathOf(code) { return CLASSES.paths[code] || [code]; }
+
+// Every class whose trail contains `code` — selecting 800 Literature picks up
+// 835.2 beneath it.
+function inScope(b, code) {
+  if (!code) return true;
+  return pathOf(b.hls).indexOf(code) !== -1;
+}
+
+// ─────────────────────────────────────────────────────────── search
+
+// Prefixes narrow to one field, bare words match anything; all terms must match.
+// Quoted phrases are kept whole: "notes from" is one term.
+const FIELDS = {
+  author: ["author", "translator"],
+  title: ["title", "full_title"],
+  publisher: ["publisher"],
+  isbn: ["isbn"],
+  class: ["hls"],
+  translator: ["translator"],
+  id: ["id"],
+  year: ["published", "printed"],
+  acquired: ["acquired"],
+};
+
+function terms(q) {
+  const out = [];
+  const re = /(?:(\w+):)?(?:"([^"]*)"|(\S+))/g;
+  let m;
+  while ((m = re.exec(q)) !== null) {
+    const key = (m[1] || "").toLowerCase();
+    const val = (m[2] !== undefined ? m[2] : m[3]).toLowerCase();
+    if (!val) continue;
+    out.push({ fields: FIELDS[key] || null, val: val });
+  }
+  return out;
+}
+
+function haystack(b) {
+  // Every class title above the book counts, not just its own: 835.2 is called
+  // 'Age of the realist novel', so a search for 'russian' would otherwise miss
+  // the six books sitting under 835 Russian literature.
+  const classText = pathOf(b.hls).map(c => c + " " + titleOf(c)).join(" ");
+  return [b.title, b.full_title, b.author, b.translator, b.publisher, b.isbn,
+          b.id, callNumber(b), b.published, b.printed, b.edition,
+          b.location, b.acquired, classText].join(" \u0001 ").toLowerCase();
+}
+
+function matches(b, ts) {
+  if (!ts.length) return true;
+  const all = haystack(b);
+  return ts.every(t => {
+    if (!t.fields) return all.indexOf(t.val) !== -1;
+    return t.fields.some(f => (b[f] || "").toLowerCase().indexOf(t.val) !== -1);
+  });
+}
+
+// ─────────────────────────────────────────────────────────── sorting
+
+const COLLATOR = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+
+function sortBooks(list) {
+  const by = {
+    shelf: (a, b) => classNum(a.hls) - classNum(b.hls)
+      || COLLATOR.compare(cutterFor(a), cutterFor(b))
+      || yearNum(a.published) - yearNum(b.published),
+    title: (a, b) => COLLATOR.compare(a.title, b.title),
+    author: (a, b) => COLLATOR.compare(a.author, b.author)
+      || yearNum(a.published) - yearNum(b.published),
+    // `acquired` holds only the precision there is, so 2009 and 2009-06-14 sort
+    // against each other as text — ISO 8601 earns its keep here.
+    acquired: (a, b) => String(b.acquired || "").localeCompare(String(a.acquired || "")),
+    id: (a, b) => COLLATOR.compare(a.id, b.id),
+  }[sortBy];
+  return list.slice().sort(by);
+}
+
+// ─────────────────────────────────────────────────────────── tree
+
+function buildTree() {
+  const root = { code: null, children: new Map(), count: 0 };
+  const node = code => {
+    let cur = root;
+    for (const step of pathOf(code)) {
+      if (!cur.children.has(step)) {
+        cur.children.set(step, { code: step, children: new Map(), count: 0 });
+      }
+      cur = cur.children.get(step);
+    }
+    return cur;
+  };
+  for (const code of Object.keys(CLASSES.paths)) node(code);
+  // A book counts for its own class and for every class above it.
+  for (const b of BOOKS) {
+    root.count++;
+    let cur = root;
+    for (const step of pathOf(b.hls)) {
+      if (!cur.children.has(step)) {
+        cur.children.set(step, { code: step, children: new Map(), count: 0 });
+      }
+      cur = cur.children.get(step);
+      cur.count++;
+    }
+  }
+  return root;
+}
+
+function renderTree() {
+  const root = buildTree();
+  const kids = [...root.children.values()].sort((a, b) => classNum(a.code) - classNum(b.code));
+  let html = '<div class="tree-item' + (scope === null ? " active" : "") +
+    '" data-pick=""><span class="tree-toggle">&#9642;</span>' +
+    '<span class="tree-label">All volumes</span>' +
+    '<span class="tree-count">' + root.count + "</span></div>";
+  html += kids.map(n => renderNode(n, 0)).join("");
+  $("#tree").innerHTML = html;
+}
+
+function renderNode(n, depth) {
+  const kids = [...n.children.values()].sort((a, b) => classNum(a.code) - classNum(b.code));
+  const isOpen = open.has(n.code);
+  const toggle = kids.length ? (isOpen ? "&#9662;" : "&#9656;") : "&#183;";
+  const pad = 4 + depth * 12;
+  let html = '<div class="tree-item' + (scope === n.code ? " active" : "") +
+    '" data-pick="' + esc(n.code) + '" style="padding-left:' + pad + 'px" title="' +
+    esc(n.code + (titleOf(n.code) ? " " + titleOf(n.code) : "")) + '">' +
+    '<span class="tree-toggle" data-toggle="' + esc(n.code) + '">' + toggle + "</span>" +
+    '<span class="tree-code">' + esc(n.code) + "</span>" +
+    '<span class="tree-label">' + esc(titleOf(n.code)) + "</span>" +
+    '<span class="tree-count">' + n.count + "</span></div>";
+  if (kids.length) {
+    html += '<div class="tree-children' + (isOpen ? " open" : "") + '">' +
+      kids.map(k => renderNode(k, depth + 1)).join("") + "</div>";
+  }
+  return html;
+}
+
+// ─────────────────────────────────────────────────────────── content
+
+function visible() {
+  const ts = terms(query);
+  return sortBooks(BOOKS.filter(b => inScope(b, scope) && matches(b, ts)));
+}
+
+function bookRow(b) {
+  const author = b.author || "";
+  const trans = b.translator ? ' <span class="bk-trans">tr. ' + esc(b.translator) + "</span>" : "";
+  return '<div class="book" data-id="' + esc(b.id) + '">' +
+    '<span class="call">' + esc(callNumber(b)) + "</span>" +
+    '<span class="bk-title">' + esc(b.title) + "</span>" +
+    '<span class="bk-author">' + esc(author) + "</span>" + trans +
+    '<span class="bk-meta">' + esc(yearText(b.published)) + "</span></div>";
+}
+
+function renderList() {
+  const list = visible();
+  if (!list.length) {
+    $("#content").innerHTML = '<div class="status-msg">Nothing matches.</div>';
+    return;
+  }
+  let html = "";
+  if (sortBy === "shelf") {
+    // Grouped by class, which is how the shelf itself is arranged.
+    const groups = new Map();
+    for (const b of list) {
+      if (!groups.has(b.hls)) groups.set(b.hls, []);
+      groups.get(b.hls).push(b);
+    }
+    for (const [code, books] of groups) {
+      const trail = pathOf(code).slice(0, -1).map(c => titleOf(c) || c).join(" › ");
+      html += '<div class="class-group"><div class="class-header">' +
+        '<span class="class-code">' + esc(code) + "</span>" +
+        '<span class="class-title">' + esc(titleOf(code) || "Unlisted class") + "</span>" +
+        '<span class="class-parent">' + esc(trail) + "</span></div>" +
+        books.map(bookRow).join("") + "</div>";
+    }
+  } else {
+    html = '<div class="class-group">' + list.map(bookRow).join("") + "</div>";
+  }
+  $("#content").innerHTML = html;
+  $("#content").scrollTop = 0;
+}
+
+function field(label, value, mono) {
+  const v = (value || "").trim();
+  const cls = (mono ? "mono" : "") + (v ? "" : " blank");
+  return "<tr><th>" + esc(label) + '</th><td class="' + cls + '">' +
+    (v ? esc(v) : "&mdash;") + "</td></tr>";
+}
+
+function renderDetail(b) {
+  const trail = pathOf(b.hls).map(c =>
+    c + (titleOf(c) ? " " + titleOf(c) : "")).join(" › ");
+  const differs = b.full_title && b.full_title !== b.title;
+  let html = '<div class="back-btn" id="back">&#9668; Back to the shelf</div>' +
+    '<div class="detail-panel">' +
+    '<div class="detail-title">' + esc(b.title) + "</div>" +
+    '<div class="detail-sub">' + esc(b.author || "") +
+    (b.translator ? " &middot; translated by " + esc(b.translator) : "") + "</div>" +
+    (differs ? '<div class="detail-full">' + esc(b.full_title) + "</div>" : "") +
+    '<div class="detail-ids">' +
+    '<span class="call">' + esc(callNumber(b)) + "</span>" +
+    '<span class="call">' + esc(identText(b)) + "</span>" +
+    '<span style="color:#555;font-size:10px">' + esc(trail) + "</span>" +
+    "</div></div>";
+
+  html += '<div class="sect-label">The work</div><table class="fields">' +
+    field("First published", yearText(b.published)) +
+    field("Classification", b.hls + (titleOf(b.hls) ? " — " + titleOf(b.hls) : "")) +
+    field("Author code", cutterFor(b), true) +
+    field("Dewey (source)", b.ddc, true) +
+    "</table>";
+
+  html += '<div class="sect-label">This copy</div><table class="fields">' +
+    field("Publisher", b.publisher) +
+    field("Printed", b.printed) +
+    field("Edition", b.edition) +
+    field("ISBN", b.isbn, true) +
+    "</table>";
+
+  html += '<div class="sect-label">In the library</div><table class="fields">' +
+    field("Accession number", b.id, true) +
+    field("Acquired", b.acquired) +
+    field("Shelf location", b.location) +
+    field("Catalogued", (b.added || "").replace("T", " ")) +
+    "</table>";
+
+  $("#content").innerHTML = html;
+  $("#content").scrollTop = 0;
+}
+
+function renderBreadcrumb() {
+  if (detail) {
+    $("#breadcrumb").innerHTML = '<span class="crumb" data-pick="">All volumes</span> › ' +
+      pathOf(detail.hls).map(c =>
+        '<span class="crumb" data-pick="' + esc(c) + '">' + esc(c) + "</span>").join(" › ") +
+      " › " + esc(detail.title);
+    return;
+  }
+  let html = '<span class="crumb" data-pick="">All volumes</span>';
+  if (scope) {
+    for (const c of pathOf(scope)) {
+      html += ' › <span class="crumb" data-pick="' + esc(c) + '">' +
+        esc(c + (titleOf(c) ? " " + titleOf(c) : "")) + "</span>";
+    }
+  }
+  $("#breadcrumb").innerHTML = html;
+}
+
+function renderStatus() {
+  const shown = detail ? 1 : visible().length;
+  $("#st-scope").textContent = detail
+    ? identText(detail)
+    : (scope ? scope + (titleOf(scope) ? " " + titleOf(scope) : "") : "Whole library");
+  $("#st-count").textContent = shown === BOOKS.length
+    ? BOOKS.length + " volumes"
+    : shown + " of " + BOOKS.length + " volumes";
+  $("#st-sched").textContent = CLASSES.schedule_version
+    ? "HLS schedule v" + CLASSES.schedule_version
+    : "no schedule";
+}
+
+function render() {
+  renderTree();
+  if (detail) renderDetail(detail); else renderList();
+  renderBreadcrumb();
+  renderStatus();
+}
+
+// ─────────────────────────────────────────────────────────── events
+
+document.addEventListener("click", e => {
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const code = toggle.getAttribute("data-toggle");
+    if (open.has(code)) open.delete(code); else open.add(code);
+    e.stopPropagation();
+    render();
+    return;
+  }
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    const code = pick.getAttribute("data-pick");
+    scope = code || null;
+    detail = null;
+    if (code) for (const c of pathOf(code)) open.add(c);   // reveal the selection
+    render();
+    return;
+  }
+  const row = e.target.closest(".book");
+  if (row) {
+    detail = BOOKS.find(b => b.id === row.getAttribute("data-id")) || null;
+    render();
+    return;
+  }
+  if (e.target.closest("#back")) { detail = null; render(); }
+});
+
+$("#q").addEventListener("input", e => {
+  query = e.target.value;
+  detail = null;
+  render();
+});
+$("#clear").addEventListener("click", () => {
+  query = "";
+  $("#q").value = "";
+  scope = null;
+  detail = null;
+  render();
+});
+$("#sort").addEventListener("change", e => { sortBy = e.target.value; detail = null; render(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (detail) { detail = null; render(); }
+    else if (query) { query = ""; $("#q").value = ""; render(); }
+  }
+});
+
+// ─────────────────────────────────────────────────────────── boot
+
+function fail(msg) {
+  $("#tree").innerHTML = "";
+  $("#content").innerHTML = '<div class="status-msg">' + msg + "</div>";
+}
+
+async function boot() {
+  let books;
+  try {
+    const r = await fetch("data/books.csv", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    books = parseCSV(await r.text());
+  } catch (err) {
+    fail("<b>Could not read <code>data/books.csv</code>.</b><br>" + esc(String(err)) +
+      "<br><br>Opened from the filesystem? A browser refuses <code>fetch</code> over " +
+      "<code>file://</code>. Serve the folder instead:<br>" +
+      "<code>python -m http.server -d . 8000</code>, then open " +
+      "<code>http://localhost:8000/</code>.");
+    return;
+  }
+  BOOKS = books.filter(b => (b.id || "").trim());
+
+  // Class titles are a convenience, not a requirement: without them the sidebar
+  // shows bare codes and everything else still works.
+  try {
+    const r = await fetch("classes.json", { cache: "no-cache" });
+    if (r.ok) CLASSES = await r.json();
+  } catch (err) { /* bare codes it is */ }
+
+  for (const b of BOOKS) {
+    if (!CLASSES.paths[b.hls]) CLASSES.paths[b.hls] = [b.hls];
+  }
+  for (const code of Object.keys(CLASSES.paths)) open.add(CLASSES.paths[code][0]);
+  document.title = "Home Library :: " + BOOKS.length + " volumes";
+  render();
+}
+
+boot();
+</script>
+</body>
+</html>

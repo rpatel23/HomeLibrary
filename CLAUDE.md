@@ -62,6 +62,8 @@ uv run ruff format .
 uv run hls-lookup 9780394720241                  # ISBN -> title, author, dates, DDC
 uv run hls-add --isbn … --hls 961 --dry-run      # derive the id, print, write nothing
 uv run hls-add --isbn … --hls 961                # append the row
+
+uv run hls-viewer                                # class titles for index.html
 ```
 
 Use `uv run`; don't activate the venv or call `pip`. There is no `requirements.txt`.
@@ -79,6 +81,9 @@ src/hls/labels.py    All PDF drawing code
 src/hls/add.py       Derives the identifier and appends a row
 src/hls/lookup.py    ISBN metadata from Open Library, then Google Books
 src/hls/schedule.py  Loads the HLS class schedule from HLS_SCHEDULE_PATH
+src/hls/viewer.py    Writes classes.json for the viewer
+index.html           Static read-only viewer, served by GitHub Pages from the root
+classes.json         Generated: class titles for the classes in use. Not hand-edited
 .env                 Machine-specific paths, gitignored
 README.md            Running the tool
 LIBRARY.md           Numbering, marking, shelving, metadata lookup
@@ -148,6 +153,13 @@ out byte-identical. If output *should* change, say what and why.
   `hls-add` refuses a non-ASCII author code outright, because it would be stamped
   into an identifier and a barcode; `check_text()` warns about the rest at print
   time.
+- **`index.html` reimplements three functions from `labels.py`** — `call_number`,
+  `cutter_for` and `split_id`, in JavaScript, because a static page can't import
+  Python. Change any of them and the viewer starts disagreeing with the stickers,
+  which is worse than it sounds: the sticker is the authority and the page would be
+  quietly wrong. The three are marked as such in `index.html`, and this entry is
+  the warning on the `labels.py` side. The viewer fetches `data/books.csv`
+  itself for the same reason — so there is no copy of the catalogue to drift.
 - **Coordinates are points from the bottom-left** (reportlab's origin). Use the
   imported `inch`, not raw point values.
 - **`.gitattributes` must keep marking `*.pdf` and `*.png` binary.** `core.autocrlf`

@@ -123,6 +123,52 @@ To change label stock, edit the `STICKER` dict at the top of
 [`src/hls/labels.py`](src/hls/labels.py) — columns, rows, size, margins and pitch,
 in inches, from the label maker's template.
 
+## Browsing the catalogue
+
+[`index.html`](index.html) is a read-only viewer for the catalogue: one static file,
+no build step, no dependencies. It **fetches `data/books.csv` directly**, so there is
+no second copy to keep in step and the page cannot contradict what is printed on the
+stickers. It reproduces `labels.py`'s call number and accession number rather than
+storing them.
+
+A browser refuses `fetch` over `file://`, so opening the file by double-clicking it
+shows an error. Serve the folder instead:
+
+```bash
+python -m http.server -d . 8000     # then open http://localhost:8000/
+```
+
+Class **titles** are the one thing a static page can't reach: the schedule lives
+outside this repo. `classes.json` holds the titles for the classes in use, written by
+
+```bash
+uv run hls-viewer
+```
+
+Re-run it after filing a book into a class the file doesn't cover yet. Forgetting is
+harmless — the sidebar falls back to the bare code. The output carries no timestamp
+and is sorted, so a re-run that finds nothing new leaves the file byte-identical.
+
+The sidebar filters by class *and everything beneath it*: picking `800 Literature`
+includes `835.2`. To see only the books filed at exactly one class, search
+`class:800`. The search box takes `author:`, `title:`, `publisher:`, `isbn:`,
+`class:`, `translator:`, `id:`, `year:` and `acquired:` prefixes, `"quoted phrases"`,
+and bare words that match anything — including a parent class title, so `russian`
+finds the books under `835` whose own class is called *Age of the realist novel*.
+Terms are ANDed. Sorting by **shelf order** groups the list by class, which is how
+the shelf itself is arranged.
+
+### Publishing it on GitHub Pages
+
+Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder **`/ (root)`**.
+`.nojekyll` is committed so Pages serves the files verbatim instead of running them
+through Jekyll — without it `data/books.csv` is not reliably served.
+
+**Pages from a private repo needs a paid plan, and a public Pages site publishes
+everything committed**, not just the viewer: the full catalogue, both prose docs, the
+source, the PDFs and the whole git history — including the email address on every
+commit. Decide that before enabling it, not after.
+
 ## The HLS schedule
 
 The list of valid class codes and titles, maintained **outside this repo** (in

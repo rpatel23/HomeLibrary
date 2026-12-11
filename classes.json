@@ -1,0 +1,241 @@
+{
+  "paths": {
+    "131": [
+      "100",
+      "130",
+      "131"
+    ],
+    "132": [
+      "100",
+      "130",
+      "132"
+    ],
+    "293": [
+      "200",
+      "290",
+      "293"
+    ],
+    "508": [
+      "500",
+      "508"
+    ],
+    "515": [
+      "500",
+      "510",
+      "515"
+    ],
+    "580": [
+      "500",
+      "580"
+    ],
+    "618": [
+      "600",
+      "610",
+      "618"
+    ],
+    "637": [
+      "600",
+      "630",
+      "637"
+    ],
+    "650": [
+      "600",
+      "650"
+    ],
+    "661": [
+      "600",
+      "660",
+      "661"
+    ],
+    "684.2": [
+      "600",
+      "680",
+      "684",
+      "684.2"
+    ],
+    "686": [
+      "600",
+      "680",
+      "686"
+    ],
+    "700": [
+      "700"
+    ],
+    "797.6": [
+      "700",
+      "790",
+      "797",
+      "797.6"
+    ],
+    "811": [
+      "800",
+      "810",
+      "811"
+    ],
+    "813": [
+      "800",
+      "810",
+      "813"
+    ],
+    "814": [
+      "800",
+      "810",
+      "814"
+    ],
+    "821": [
+      "800",
+      "820",
+      "821"
+    ],
+    "823": [
+      "800",
+      "820",
+      "823"
+    ],
+    "832": [
+      "800",
+      "830",
+      "832"
+    ],
+    "833": [
+      "800",
+      "830",
+      "833"
+    ],
+    "835.2": [
+      "800",
+      "830",
+      "835",
+      "835.2"
+    ],
+    "835.4": [
+      "800",
+      "830",
+      "835",
+      "835.4"
+    ],
+    "837": [
+      "800",
+      "830",
+      "837"
+    ],
+    "838": [
+      "800",
+      "830",
+      "838"
+    ],
+    "841": [
+      "800",
+      "840",
+      "841"
+    ],
+    "866.3": [
+      "800",
+      "860",
+      "866",
+      "866.3"
+    ],
+    "868": [
+      "800",
+      "860",
+      "868"
+    ],
+    "871.2": [
+      "800",
+      "870",
+      "871",
+      "871.2"
+    ],
+    "911": [
+      "900",
+      "910",
+      "911"
+    ],
+    "912": [
+      "900",
+      "910",
+      "912"
+    ],
+    "951": [
+      "900",
+      "950",
+      "951"
+    ],
+    "961": [
+      "900",
+      "960",
+      "961"
+    ],
+    "983": [
+      "900",
+      "980",
+      "983"
+    ]
+  },
+  "schedule_version": "0.7",
+  "titles": {
+    "100": "Philosophy, Psychology, and Samskara",
+    "130": "Philosophy and philosophical thought",
+    "131": "Philosophical works",
+    "132": "Metaphysics",
+    "200": "Spirituality and Cosmology",
+    "290": "Study of religion",
+    "293": "Study of dharmic tradition",
+    "500": "Natural Sciences and Mathematics",
+    "508": "Classical Indian science and mathematics",
+    "510": "Mathematics",
+    "515": "Calculus and mathematical analysis",
+    "580": "Plant science and botany",
+    "600": "Technology and Applied Science",
+    "610": "Medicine and health",
+    "618": "Personal and lifestyle health",
+    "630": "Agriculture",
+    "637": "Permaculture and agroecology",
+    "650": "Computer science and information technology",
+    "660": "Construction and building technology",
+    "661": "Structural framing and foundations",
+    "680": "Fabrication and workshop engineering",
+    "684": "Woodworking and joinery",
+    "684.2": "Traditional joinery and hand-tool woodworking",
+    "686": "Circuits and embedded electronics",
+    "700": "The Arts",
+    "790": "Sports and recreational activities",
+    "797": "Fitness activities",
+    "797.6": "Hatha yoga",
+    "800": "Literature",
+    "810": "American literature",
+    "811": "American poetry",
+    "813": "American fiction",
+    "814": "American essays and prose",
+    "820": "English literature",
+    "821": "English poetry",
+    "823": "English fiction",
+    "830": "European literatures",
+    "832": "German literature",
+    "833": "French literature",
+    "835": "Russian literature",
+    "835.2": "Age of the realist novel",
+    "835.4": "Soviet era",
+    "837": "Ancient Greek literature",
+    "838": "Latin literature",
+    "840": "Latin American and Caribbean literatures",
+    "841": "Spanish American literature",
+    "860": "Modern Indian literatures",
+    "866": "Indian writing in English",
+    "866.3": "Indian English fiction",
+    "868": "Indian diaspora literature",
+    "870": "Classical and historical Indian literatures",
+    "871": "Sanskrit literature",
+    "871.2": "Mahakavya and court epic",
+    "900": "History and Geography",
+    "910": "Geography",
+    "911": "Physical geography and environments",
+    "912": "Human, political, and urban geography",
+    "950": "Ancient and medieval history",
+    "951": "Indus, Vedic, and early South Asian history",
+    "960": "Modern world history",
+    "961": "Modern American history",
+    "980": "Religious history",
+    "983": "History of dharmic traditions"
+  }
+}
