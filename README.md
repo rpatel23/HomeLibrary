@@ -172,9 +172,9 @@ The hash is the route. Pages serves one static file and cannot rewrite paths, so
 
 **A book is addressed by its bare accession number**, which is the one thing about it
 that never changes: reclassify it, move it, reprint its sticker, and the link still
-resolves. The detail panel has a **Copy link** button. Back and Forward work; typing
-in the search box replaces the history entry instead of adding one, so Back doesn't
-need a dozen presses.
+resolves. Copy the link out of the address bar. Back and Forward work; typing in the
+search box replaces the history entry instead of adding one, so Back doesn't need a
+dozen presses.
 
 A link naming a book the catalogue doesn't hold says so rather than quietly showing
 everything. Since accession numbers are never reused and rows are never deleted, a
