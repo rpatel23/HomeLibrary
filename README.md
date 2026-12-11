@@ -191,6 +191,40 @@ everything committed**, not just the viewer: the full catalogue, both prose docs
 source, the PDFs and the whole git history — including the email address on every
 commit. Decide that before enabling it, not after.
 
+## Printing a catalogue
+
+```bash
+uv run hls-catalog data/books.csv          # -> hls-catalog.pdf
+uv run hls-catalog data/books.csv --no-index
+```
+
+The viewer's listing, as paper — for keeping in the library, where there is no
+search box. Two sequences:
+
+1. **The classified shelf list**, grouped by HLS class in call-number order, so it
+   matches the shelf and you can walk along with it in hand. Each book gets a short
+   block: title, author and translator, then first publication, imprint, edition,
+   ISBN and acquisition date, with the accession number out to the right so you can
+   go from a sticker in a book straight to its entry.
+2. **The author index**, A–Z, one line per book with a dot leader to its call
+   number. This is what replaces the search box. An author filed in two classes
+   appears once here and twice in the shelf list.
+
+48 books come to 7 pages. `--no-index` drops the second sequence.
+
+Unlike the viewer, this runs in Python, so it reads `HLS_SCHEDULE_PATH` directly and
+titles each section with its whole trail — `100 Philosophy, Psychology, and Samskara
+› 130 Philosophy and philosophical thought`. Without the schedule it prints bare
+codes and says so in the footer.
+
+**Every page carries the date it was printed.** A shelf list with no date is a trap:
+there is no way to tell a current one from one printed before the last nine books
+went in. Reprint after adding books and the old copy is visibly older, not just
+quietly wrong.
+
+`*.pdf` is gitignored, so the catalogue is a build output like the cards and
+stickers — it is not committed and does not appear on the Pages site.
+
 ## The HLS schedule
 
 The list of valid class codes and titles, maintained **outside this repo** (in

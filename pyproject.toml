@@ -13,6 +13,7 @@ hls-labels = "hls.labels:main"
 hls-lookup = "hls.lookup:main"
 hls-add = "hls.add:main"
 hls-viewer = "hls.viewer:main"
+hls-catalog = "hls.catalog:main"
 
 [dependency-groups]
 dev = ["ruff>=0.6"]

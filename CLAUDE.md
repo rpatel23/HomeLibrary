@@ -64,6 +64,7 @@ uv run hls-add --isbn … --hls 961 --dry-run      # derive the id, print, write
 uv run hls-add --isbn … --hls 961                # append the row
 
 uv run hls-viewer                                # class titles for index.html
+uv run hls-catalog data/books.csv                # printable shelf catalogue
 ```
 
 Use `uv run`; don't activate the venv or call `pip`. There is no `requirements.txt`.
@@ -81,6 +82,7 @@ src/hls/labels.py    All PDF drawing code
 src/hls/add.py       Derives the identifier and appends a row
 src/hls/lookup.py    ISBN metadata from Open Library, then Google Books
 src/hls/schedule.py  Loads the HLS class schedule from HLS_SCHEDULE_PATH
+src/hls/catalog.py   Printable shelf catalogue + author index (its own PDF code)
 src/hls/viewer.py    Writes classes.json for the viewer
 index.html           Static read-only viewer, served by GitHub Pages from the root
 classes.json         Generated: class titles for the classes in use. Not hand-edited
@@ -158,7 +160,10 @@ out byte-identical. If output *should* change, say what and why.
   Python. Change any of them and the viewer starts disagreeing with the stickers,
   which is worse than it sounds: the sticker is the authority and the page would be
   quietly wrong. The three are marked as such in `index.html`, and this entry is
-  the warning on the `labels.py` side. The viewer fetches `data/books.csv`
+  the warning on the `labels.py` side. `catalog.py` has the same duty and meets it
+  the easy way — it **imports** them, and the checks, from `labels.py`. Only the
+  era-year wording (`-0441` -> `441 BCE`) is written twice, in `catalog.py` and
+  `index.html`, because neither runtime can call the other. The viewer fetches `data/books.csv`
   itself for the same reason — so there is no copy of the catalogue to drift.
 - **Coordinates are points from the bottom-left** (reportlab's origin). Use the
   imported `inch`, not raw point values.
