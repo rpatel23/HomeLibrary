@@ -94,7 +94,7 @@ re.sub(rb"/ID\s*\[\s*<[0-9A-Fa-f]*>\s*<[0-9A-Fa-f]*>\s*\]", b"/ID[]", pdf_bytes)
 A 1-book CSV misses most paths. Cover: a **7-book** CSV (partial last card sheet,
 exercising the `zip` in `make_cards`), `--sticker-barcode`, `--guides`,
 `--skip-stickers 12`, a very long title (3-line shrink), and blank `ddc`/`location`/
-`added` (write-in lines).
+`added`/`acquired` (write-in lines).
 
 If a refactor is meant to preserve behaviour, say so and state that the PDFs came
 out byte-identical. If output *should* change, say what and why.
@@ -116,6 +116,12 @@ out byte-identical. If output *should* change, say what and why.
   `835.2 TOL` covers every Tolstoy in the class. `check_ids()` warns when it's
   missing and when one call number covers two titles. For antiquity it is a
   zero-padded era year — `-0029` for the Georgics, `0400` for Kumarasambhavam.
+- **Never backdate `added`.** It records when the *row* was written and `--recent N`
+  sorts on it, so an old date there silently takes the row out of the batch you are
+  about to print — you get another book's card on the label stock. The date a book
+  *arrived* is `acquired`, which nothing sorts on and which the card prints. It holds
+  only the precision there is (`2009`, `2009-06`, `2009-06-14`) and defaults to
+  `added`; blank means unknown and is a better answer than an invented year.
 - **A translation shelves under its original author.** The translator lives in its
   own `translator` column, prints under the author on the card, and is deliberately
   **not** part of the call number. Open Library routinely returns the translator *in

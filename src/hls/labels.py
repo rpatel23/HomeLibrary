@@ -16,7 +16,7 @@ Usage
   uv run hls-labels data/books.csv --guides             # outline stickers for a plain-paper test
 
 CSV columns: id,title,full_title,author,translator,hls,cutter,ddc,isbn,printed,
-             edition,publisher,published,location,added
+             edition,publisher,published,location,added,acquired
   id         Accession number, e.g. HLS-000007. Immutable; the barcode encodes it.
   hls        HLS class. With `cutter` and `published` it forms the call number,
              e.g. '835.2 TOL 1878' — where the book shelves, which may change.
@@ -28,7 +28,11 @@ CSV columns: id,title,full_title,author,translator,hls,cutter,ddc,isbn,printed,
   cutter     Author code; defaults to the first 3 letters of the surname
   printed    Year of this copy; goes with isbn, edition and publisher
   published  Year the work first appeared — 1969 for a 1999 Slaughterhouse-Five
-  added      ISO 8601 timestamp; drives --recent. Only the date is printed.
+  added      ISO 8601 timestamp, written by hls-add. Drives --recent, so never
+             backdate it — do that and --recent stops finding the new row.
+  acquired   When the book arrived, as much of it as you know: 2009, 2009-06 or
+             2009-06-14. Defaults to `added`; this is the one to hand-edit, and
+             it is what the card prints. Blank falls back to `added`.
   location   Optional; left as a write-in line on the card when blank
 Only id, title, author, translator and hls are printed; the rest is catalogue detail.
 """
@@ -92,13 +96,15 @@ def split_id(i):
     return "HLS", i
 
 
-def added_date(b):
-    """Just the date from `added`, which may be a date or a full timestamp.
+def acquired_date(b):
+    """What the card prints for the date: `acquired`, falling back to `added`.
 
-    ISO 8601 puts the date first, so the card shows '2026-12-07' whether the row
-    holds that or '2026-12-07T21:35:00'.
+    `acquired` carries only the precision there is — '2009', '2009-06' or
+    '2009-06-14' — so this truncates a timestamp but leaves a short value alone.
+    A card for a book owned since 2009 should say 2009, not the day the row was
+    typed in, which is all `added` can tell you.
     """
-    return (b.get("added") or "").strip()[:10]
+    return ((b.get("acquired") or "").strip() or (b.get("added") or "").strip())[:10]
 
 
 def select_recent(books, n):
@@ -211,7 +217,7 @@ def draw_card(c, ox, oy, b):
     c.drawString(mid + 10, y - 36, ddc)
     y -= box_h + 30
 
-    # Location / added
+    # Location / acquired
     def field(label, value, x, w):
         col(MUTED)
         c.setFont("Helvetica", 6.5)
@@ -232,7 +238,7 @@ def draw_card(c, ox, oy, b):
     gap = 12
     lw = W * 0.62
     field("LOCATION", (b.get("location") or "").strip(), L, lw)
-    field("ADDED", added_date(b), L + lw + gap, W - lw - gap)
+    field("ACQUIRED", acquired_date(b), L + lw + gap, W - lw - gap)
     y -= 28
 
     # Notes lines

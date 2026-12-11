@@ -1,49 +1,49 @@
-id,title,full_title,author,translator,hls,cutter,ddc,isbn,printed,edition,publisher,published,location,added
-HLS-000001,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",,813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13T00:00:00
-HLS-000002,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",,961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07T00:00:00
-HLS-000003,The Count of Monte Cristo,The Count of Monte Cristo,"Dumas, Alexandre",,833,,843.7,9781853267338,2002,"1846 Chapman & Hall translation, translator never named",Wordsworth Classics,1844,,2026-12-08T11:59:26
-HLS-000004,Fathers and Children,Fathers and Children,"Turgenev, Ivan Sergeevich",Michael R. Katz,835.2,,891.733,9780393927979,2007,Paperback,W. W. Norton,1862,,2026-12-08T11:59:26
-HLS-000005,Anna Karenina,Anna Karenina,"Tolstoy, Lev Nikolayevich",Rosamund Bartlett,835.2,,891.733,9780198748847,2016,,Oxford University Press,1878,,2026-12-08T11:59:27
-HLS-000006,The Brothers Karamazov,The Brothers Karamazov,"Dostoevsky, Fyodor Mikhailovich",Michael R. Katz,835.2,,891.733,9781324095101,2024,,Liveright,1880,,2026-12-08T11:59:27
-HLS-000007,Resurrection,Resurrection,"Tolstoy, Lev Nikolayevich",Louise Maude,835.2,,891.733,9780199555765,2009,,Oxford University Press,1899,,2026-12-08T11:59:27
-HLS-000008,Soul and Other Stories,Soul and Other Stories,"Platonov, Andrei",Robert and Elizabeth Chandler et al.,835.4,,891.7342,9781590172544,2008,,New York Review Books,1935,,2026-12-08T11:59:28
-HLS-000009,Staff Engineer,Staff Engineer: Leadership beyond the management track,"Larson, Will",,650,,,9781736417911,2021,Paperback,Will Larson,2021,,2026-12-08T16:07:25
-HLS-000010,The Sirens of Titan,The Sirens of Titan,"Vonnegut, Kurt",,813,,813.54,9780385333498,2006,Dial Press trade pbk. ed.,Dial Press Trade Paperbacks,1959,,2026-12-08T16:07:49
-HLS-000011,The Georgics of Virgil,The Georgics of Virgil: Bilingual Edition,Virgil,David Ferry,838,,,9780374530310,2006,,"Farrar, Straus and Giroux",-0029,,2026-12-08T16:07:56
-HLS-000012,Kumarasambhavam,Kumarasambhavam: The Origin of the Young God,Kalidasa,Hank Heifetz,871.2,,,9780143424079,2015,,Penguin Books India,0400,,2026-12-08T16:08:03
-HLS-000013,Malgudi Days,Malgudi Days,"Narayan, R. K.",,866.3,,823.912,9780143039655,2006,,Penguin Books,1982,,2026-12-08T16:08:12
-HLS-000014,Metamorphosis and Other Stories,Metamorphosis and Other Stories,"Kafka, Franz",Donna Freed,832,,833.912,9781593080297,2003,Barnes & Noble Classics,Barnes & Noble Classics,1915,,2026-12-08T16:08:20
-HLS-000015,In Cold Blood,In Cold Blood: A True Account of a Multiple Murder and Its Consequences,"Capote, Truman",,814,,364.15230978144,9780679745587,1994,Paperback,Vintage,1965,,2026-12-08T16:08:28
-HLS-000016,Lovecraft Country,Lovecraft Country: A Novel,"Ruff, Matt",,813,,813.6,9780062292070,2016,Paperback,Harper Perennial,2016,,2026-12-08T16:08:34
-HLS-000017,The Great Gatsby,The Great Gatsby,"Fitzgerald, F. Scott",,813,,813,9780743273565,2004,Trade Paperback,Scribner,1925,,2026-12-08T16:08:40
-HLS-000018,East of Eden,East of Eden,"Steinbeck, John",,813,,813.52,9780140186390,1992,Wyatt Introduction,Penguin Books,1952,,2026-12-08T16:08:47
-HLS-000019,Songs of Innocence and Songs of Experience,Songs of Innocence and Songs of Experience,"Blake, William",,821,,,9781513268521,2020,,West Margin Press,1794,,2026-12-08T16:08:53
-HLS-000020,Lust for Life,Lust for Life,"Stone, Irving",,813,,813.52,9780452262492,1984,50th anniversary ed.,A Plume Book,1934,,2026-12-08T16:08:59
-HLS-000021,Stories of Your Life and Others,Stories of Your Life and Others,"Chiang, Ted",,813,,813.6,9781101972120,2016,First Vintage Books Edition,Vintage Books,2002,,2026-12-08T16:09:05
-HLS-000022,The Waste Land and Other Poems,The Waste Land and Other Poems,"Eliot, T. S.",,821,,,9780593313343,2021,,Knopf Doubleday Publishing Group,1922,,2026-12-08T16:09:12
-HLS-000023,Interpreter of Maladies,Interpreter of Maladies,"Lahiri, Jhumpa",,868,,813.54,9780358213260,2019,,Houghton Mifflin Harcourt,1999,,2026-12-08T16:09:18
-HLS-000024,Plays,"Plays: Ivanov, The Seagull, Uncle Vanya, Three Sisters, The Cherry Orchard","Chekhov, Anton Pavlovich",Peter Carson,835.2,,891.723,9780140447330,2002,,Penguin Classics,1887,,2026-12-08T16:09:23
-HLS-000025,One Hundred Years of Solitude,One Hundred Years of Solitude,"Garcia Marquez, Gabriel",Gregory Rabassa,841,,863,9780140157512,1996,,Penguin Books,1967,,2026-12-11T11:00:54
-HLS-000026,The Vintage Book of Contemporary American Poetry,The Vintage Book of Contemporary American Poetry,"McClatchy, J. D.",,811,,811.508,9781400030934,2003,"2nd ed., newly revised and expanded",Vintage Books,1990,,2026-12-11T11:01:00
-HLS-000027,A Dialogue on Personal Identity and Immortality,A Dialogue on Personal Identity and Immortality,"Perry, John",,132,,126,9780915144532,1978,,Hackett Publishing Company,1978,,2026-12-11T11:01:05
-HLS-000028,Vedic Maths,Vedic Maths: Vedic Formulae Explained in Simple Methods,"Gupta, H.K.",,508,,,9798176931426,2004,,BPI (India) Pvt Ltd,2004,,2026-12-11T11:01:11
-HLS-000029,Vedic Mathematics,Vedic Mathematics,"Kumar, Pradeep",,508,,,9788179630013,2002,,Shree Book Centre,2002,,2026-12-11T11:01:16
-HLS-000030,The Lost River,The Lost River: On the Trail of the Sarasvati,"Danino, Michel",,951,,934,9780143068648,2010,,Penguin Books India,2010,,2026-12-11T11:01:22
-HLS-000031,From Chocolate to Morphine,From Chocolate to Morphine: Everything You Need to Know About Mind-Altering Drugs,"Weil, Andrew",,618,,,9780618483792,2004,Revised ed.,Houghton Mifflin,1983,,2026-12-11T11:01:28
-HLS-000032,Woodwork for Humans,Woodwork for Humans: An Introduction to Woodcraft for Absolute Beginners,"Krueger, Rex",,684.2,,,9781510760165,2021,,Skyhorse Publishing,2021,,2026-12-11T11:01:33
-HLS-000033,A Landowner's Guide to Managing Your Woods,A Landowner's Guide to Managing Your Woods,"Hansen, Ann Larkin",,637,,634.92,9781603428002,2011,,Storey Publishing,2011,,2026-12-11T11:01:40
-HLS-000034,Light on Yoga,Light on Yoga: Yoga Dipika,"Iyengar, B. K. S.",,797.6,,613.7046,9780805210316,1979,Revised paperback ed.,Schocken Books,1965,,2026-12-11T11:01:46
-HLS-000035,The Death and Life of Great American Cities,The Death and Life of Great American Cities,"Jacobs, Jane",,912,,307.760973,9780679741954,1992,Vintage Books ed.,Vintage Books,1961,,2026-12-11T11:01:54
-HLS-000036,The Wisdom of Insecurity,The Wisdom of Insecurity: A Message for an Age of Anxiety,"Watts, Alan",,131,,128,9780307741202,2011,With an introduction by Deepak Chopra,Vintage,1951,,2026-12-11T11:02:01
-HLS-000037,"Zen Mind, Beginner's Mind","Zen Mind, Beginner's Mind","Suzuki, Shunryu",,293,,294.3443,9781590308493,2011,,Shambhala,1970,,2026-12-11T11:02:07
-HLS-000038,Calculus For The Practical Man,Calculus For The Practical Man,"Thompson, James Edgar",,515,,515,9781406756722,2007,,Thompson Press,1931,,2026-12-11T11:02:13
-HLS-000039,The Construction of Religious Boundaries,"The Construction of Religious Boundaries: Culture, Identity, and Diversity in the Sikh Tradition","Oberoi, Harjot",,983,,294.6,9780226615936,,,University of Chicago Press,1993,,2026-12-11T11:02:19
-HLS-000040,Practical Electronics for Inventors,Practical Electronics for Inventors,"Scherz, Paul",,686,,,9781259587542,2016,4th ed.,McGraw-Hill Education,2000,,2026-12-11T11:02:24
-HLS-000041,Mannahatta,Mannahatta: A Natural History of New York City,"Sanderson, Eric W.",,911,,508.7471,9781419707483,2013,,"Stewart, Tabori and Chang",2009,,2026-12-11T11:02:30
-HLS-000042,Six Years,Six Years: The Dematerialization of the Art Object from 1966 to 1972,"Lippard, Lucy R.",,700,,709.04075,9780520210134,1997,With a new preface by the author,University of California Press,1973,,2026-12-11T11:02:37
-HLS-000043,The Metamorphosis of Plants,The Metamorphosis of Plants,"Goethe, Johann Wolfgang von",Douglas Miller,580,,571.8762,9780262551021,2024,Introduction and photography by Gordon L. Miller,MIT Press,1790,,2026-12-11T11:02:44
-HLS-000044,Antigone,Antigone,Sophocles,Richard Emil Braun,837,,882.01,9780195061673,1989,Greek Tragedy in New Translations,Oxford University Press,-0441,,2026-12-11T11:39:00
-HLS-000045,Alice's Adventures in Wonderland & Through the Looking-Glass,Alice's Adventures in Wonderland & Through the Looking-Glass and What Alice Found There,"Carroll, Lewis",,823,,,9780553213454,1981,Bantam Classic ed.,Bantam Books,1865,,2026-12-11T11:39:05
-HLS-000046,Notes from Underground,Notes from Underground,"Dostoevsky, Fyodor Mikhailovich",Mirra Ginsburg,835.2,,891.733,9780553211443,1992,Bantam Classic ed.,Bantam Books,1864,,2026-12-11T11:39:11
-HLS-000047,Plunkitt of Tammany Hall,Plunkitt of Tammany Hall: A Series of Very Plain Talks on Very Practical Politics,"Riordon, William L.",,961,,,9780451526205,1995,,Signet Classics,1905,,2026-12-11T11:39:17
-HLS-000048,The Very Efficient Carpenter,The Very Efficient Carpenter: Basic Framing for Residential Construction,"Haun, Larry",,661,,694.2,9781561583263,1998,Paperback,Taunton Press,1992,,2026-12-11T11:39:22
+id,title,full_title,author,translator,hls,cutter,ddc,isbn,printed,edition,publisher,published,location,added,acquired
+HLS-000001,Slaughterhouse-Five,"Slaughterhouse-Five, or The Children's Crusade: A Duty-Dance with Death","Vonnegut, Kurt",,813,,813.087621,9780385333849,1999,Delta Trade Paperback,Delta Trade Paperbacks,1969,,2026-11-13T00:00:00,2024
+HLS-000002,The Power Broker,The Power Broker: Robert Moses and the Fall of New York,"Caro, Robert A.",,961,,974.7040924,9780394720241,1975,Vintage Books,Vintage Books,1974,,2026-12-07T00:00:00,2026-11-14
+HLS-000003,The Count of Monte Cristo,The Count of Monte Cristo,"Dumas, Alexandre",,833,,843.7,9781853267338,2002,"1846 Chapman & Hall translation, translator never named",Wordsworth Classics,1844,,2026-12-08T11:59:26,2018
+HLS-000004,Fathers and Children,Fathers and Children,"Turgenev, Ivan Sergeevich",Michael R. Katz,835.2,,891.733,9780393927979,2007,Paperback,W. W. Norton,1862,,2026-12-08T11:59:26,2026-11-14
+HLS-000005,Anna Karenina,Anna Karenina,"Tolstoy, Lev Nikolayevich",Rosamund Bartlett,835.2,,891.733,9780198748847,2016,,Oxford University Press,1878,,2026-12-08T11:59:27,2026-11-14
+HLS-000006,The Brothers Karamazov,The Brothers Karamazov,"Dostoevsky, Fyodor Mikhailovich",Michael R. Katz,835.2,,891.733,9781324095101,2024,,Liveright,1880,,2026-12-08T11:59:27,2026-11-14
+HLS-000007,Resurrection,Resurrection,"Tolstoy, Lev Nikolayevich",Louise Maude,835.2,,891.733,9780199555765,2009,,Oxford University Press,1899,,2026-12-08T11:59:27,2026-11-14
+HLS-000008,Soul and Other Stories,Soul and Other Stories,"Platonov, Andrei",Robert and Elizabeth Chandler et al.,835.4,,891.7342,9781590172544,2008,,New York Review Books,1935,,2026-12-08T11:59:28,2018
+HLS-000009,Staff Engineer,Staff Engineer: Leadership beyond the management track,"Larson, Will",,650,,,9781736417911,2021,Paperback,Will Larson,2021,,2026-12-08T16:07:25,2026-11-14
+HLS-000010,The Sirens of Titan,The Sirens of Titan,"Vonnegut, Kurt",,813,,813.54,9780385333498,2006,Dial Press trade pbk. ed.,Dial Press Trade Paperbacks,1959,,2026-12-08T16:07:49,2024
+HLS-000011,The Georgics of Virgil,The Georgics of Virgil: Bilingual Edition,Virgil,David Ferry,838,,,9780374530310,2006,,"Farrar, Straus and Giroux",-0029,,2026-12-08T16:07:56,2026-11-14
+HLS-000012,Kumarasambhavam,Kumarasambhavam: The Origin of the Young God,Kalidasa,Hank Heifetz,871.2,,,9780143424079,2015,,Penguin Books India,0400,,2026-12-08T16:08:03,2024
+HLS-000013,Malgudi Days,Malgudi Days,"Narayan, R. K.",,866.3,,823.912,9780143039655,2006,,Penguin Books,1982,,2026-12-08T16:08:12,2026-11-14
+HLS-000014,Metamorphosis and Other Stories,Metamorphosis and Other Stories,"Kafka, Franz",Donna Freed,832,,833.912,9781593080297,2003,Barnes & Noble Classics,Barnes & Noble Classics,1915,,2026-12-08T16:08:20,2014
+HLS-000015,In Cold Blood,In Cold Blood: A True Account of a Multiple Murder and Its Consequences,"Capote, Truman",,814,,364.15230978144,9780679745587,1994,Paperback,Vintage,1965,,2026-12-08T16:08:28,2014
+HLS-000016,Lovecraft Country,Lovecraft Country: A Novel,"Ruff, Matt",,813,,813.6,9780062292070,2016,Paperback,Harper Perennial,2016,,2026-12-08T16:08:34,2024
+HLS-000017,The Great Gatsby,The Great Gatsby,"Fitzgerald, F. Scott",,813,,813,9780743273565,2004,Trade Paperback,Scribner,1925,,2026-12-08T16:08:40,2016
+HLS-000018,East of Eden,East of Eden,"Steinbeck, John",,813,,813.52,9780140186390,1992,Wyatt Introduction,Penguin Books,1952,,2026-12-08T16:08:47,2016
+HLS-000019,Songs of Innocence and Songs of Experience,Songs of Innocence and Songs of Experience,"Blake, William",,821,,,9781513268521,2020,,West Margin Press,1794,,2026-12-08T16:08:53,2026-11-14
+HLS-000020,Lust for Life,Lust for Life,"Stone, Irving",,813,,813.52,9780452262492,1984,50th anniversary ed.,A Plume Book,1934,,2026-12-08T16:08:59,2026-11-14
+HLS-000021,Stories of Your Life and Others,Stories of Your Life and Others,"Chiang, Ted",,813,,813.6,9781101972120,2016,First Vintage Books Edition,Vintage Books,2002,,2026-12-08T16:09:05,2019
+HLS-000022,The Waste Land and Other Poems,The Waste Land and Other Poems,"Eliot, T. S.",,821,,,9780593313343,2021,,Knopf Doubleday Publishing Group,1922,,2026-12-08T16:09:12,2026-11-14
+HLS-000023,Interpreter of Maladies,Interpreter of Maladies,"Lahiri, Jhumpa",,868,,813.54,9780358213260,2019,,Houghton Mifflin Harcourt,1999,,2026-12-08T16:09:18,2026-11-14
+HLS-000024,Plays,"Plays: Ivanov, The Seagull, Uncle Vanya, Three Sisters, The Cherry Orchard","Chekhov, Anton Pavlovich",Peter Carson,835.2,,891.723,9780140447330,2002,,Penguin Classics,1887,,2026-12-08T16:09:23,2018
+HLS-000025,One Hundred Years of Solitude,One Hundred Years of Solitude,"Garcia Marquez, Gabriel",Gregory Rabassa,841,,863,9780140157512,1996,,Penguin Books,1967,,2026-12-11T11:00:54,2020
+HLS-000026,The Vintage Book of Contemporary American Poetry,The Vintage Book of Contemporary American Poetry,"McClatchy, J. D.",,811,,811.508,9781400030934,2003,"2nd ed., newly revised and expanded",Vintage Books,1990,,2026-12-11T11:01:00,2026-02-08
+HLS-000027,A Dialogue on Personal Identity and Immortality,A Dialogue on Personal Identity and Immortality,"Perry, John",,132,,126,9780915144532,1978,,Hackett Publishing Company,1978,,2026-12-11T11:01:05,2016
+HLS-000028,Vedic Maths,Vedic Maths: Vedic Formulae Explained in Simple Methods,"Gupta, H.K.",,508,,,9798176931426,2004,,BPI (India) Pvt Ltd,2004,,2026-12-11T11:01:11,2008
+HLS-000029,Vedic Mathematics,Vedic Mathematics,"Kumar, Pradeep",,508,,,9788179630013,2002,,Shree Book Centre,2002,,2026-12-11T11:01:16,2008
+HLS-000030,The Lost River,The Lost River: On the Trail of the Sarasvati,"Danino, Michel",,951,,934,9780143068648,2010,,Penguin Books India,2010,,2026-12-11T11:01:22,2024-02-09
+HLS-000031,From Chocolate to Morphine,From Chocolate to Morphine: Everything You Need to Know About Mind-Altering Drugs,"Weil, Andrew",,618,,,9780618483792,2004,Revised ed.,Houghton Mifflin,1983,,2026-12-11T11:01:28,2024-10-27
+HLS-000032,Woodwork for Humans,Woodwork for Humans: An Introduction to Woodcraft for Absolute Beginners,"Krueger, Rex",,684.2,,,9781510760165,2021,,Skyhorse Publishing,2021,,2026-12-11T11:01:33,2024-02-24
+HLS-000033,A Landowner's Guide to Managing Your Woods,A Landowner's Guide to Managing Your Woods,"Hansen, Ann Larkin",,637,,634.92,9781603428002,2011,,Storey Publishing,2011,,2026-12-11T11:01:40,2026-11-14
+HLS-000034,Light on Yoga,Light on Yoga: Yoga Dipika,"Iyengar, B. K. S.",,797.6,,613.7046,9780805210316,1979,Revised paperback ed.,Schocken Books,1965,,2026-12-11T11:01:46,2018
+HLS-000035,The Death and Life of Great American Cities,The Death and Life of Great American Cities,"Jacobs, Jane",,912,,307.760973,9780679741954,1992,Vintage Books ed.,Vintage Books,1961,,2026-12-11T11:01:54,2018
+HLS-000036,The Wisdom of Insecurity,The Wisdom of Insecurity: A Message for an Age of Anxiety,"Watts, Alan",,131,,128,9780307741202,2011,With an introduction by Deepak Chopra,Vintage,1951,,2026-12-11T11:02:01,2017
+HLS-000037,"Zen Mind, Beginner's Mind","Zen Mind, Beginner's Mind","Suzuki, Shunryu",,293,,294.3443,9781590308493,2011,,Shambhala,1970,,2026-12-11T11:02:07,2017
+HLS-000038,Calculus For The Practical Man,Calculus For The Practical Man,"Thompson, James Edgar",,515,,515,9781406756722,2007,,Thompson Press,1931,,2026-12-11T11:02:13,2014
+HLS-000039,The Construction of Religious Boundaries,"The Construction of Religious Boundaries: Culture, Identity, and Diversity in the Sikh Tradition","Oberoi, Harjot",,983,,294.6,9780226615936,1993,,University of Chicago Press,1993,,2026-12-11T11:02:19,2026-11-14
+HLS-000040,Practical Electronics for Inventors,Practical Electronics for Inventors,"Scherz, Paul",,686,,,9781259587542,2016,4th ed.,McGraw-Hill Education,2000,,2026-12-11T11:02:24,2026-01-06
+HLS-000041,Mannahatta,Mannahatta: A Natural History of New York City,"Sanderson, Eric W.",,911,,508.7471,9781419707483,2013,,"Stewart, Tabori and Chang",2009,,2026-12-11T11:02:30,2026-11-14
+HLS-000042,Six Years,Six Years: The Dematerialization of the Art Object from 1966 to 1972,"Lippard, Lucy R.",,700,,709.04075,9780520210134,1997,With a new preface by the author,University of California Press,1973,,2026-12-11T11:02:37,2026-11-14
+HLS-000043,The Metamorphosis of Plants,The Metamorphosis of Plants,"Goethe, Johann Wolfgang von",Douglas Miller,580,,571.8762,9780262551021,2024,Introduction and photography by Gordon L. Miller,MIT Press,1790,,2026-12-11T11:02:44,2026-11-14
+HLS-000044,Antigone,Antigone,Sophocles,Richard Emil Braun,837,,882.01,9780195061673,1989,Greek Tragedy in New Translations,Oxford University Press,-0441,,2026-12-11T11:39:00,2016
+HLS-000045,Alice's Adventures in Wonderland & Through the Looking-Glass,Alice's Adventures in Wonderland & Through the Looking-Glass and What Alice Found There,"Carroll, Lewis",,823,,,9780553213454,1981,Bantam Classic ed.,Bantam Books,1865,,2026-12-11T11:39:05,2016
+HLS-000046,Notes from Underground,Notes from Underground,"Dostoevsky, Fyodor Mikhailovich",Mirra Ginsburg,835.2,,891.733,9780553211443,1992,Bantam Classic ed.,Bantam Books,1864,,2026-12-11T11:39:11,2016
+HLS-000047,Plunkitt of Tammany Hall,Plunkitt of Tammany Hall: A Series of Very Plain Talks on Very Practical Politics,"Riordon, William L.",,961,,,9780451526205,1995,,Signet Classics,1905,,2026-12-11T11:39:17,2016
+HLS-000048,The Very Efficient Carpenter,The Very Efficient Carpenter: Basic Framing for Residential Construction,"Haun, Larry",,661,,694.2,9781561583263,1998,Paperback,Taunton Press,1992,,2026-12-11T11:39:22,2026-01-15

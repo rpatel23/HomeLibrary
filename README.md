@@ -70,7 +70,12 @@ To print just what you've added, select it:
 
 `added` is an ISO 8601 timestamp (`2026-12-07T22:21:02`) so same-day additions still
 order correctly and `--recent` can isolate a batch. Older date-only values sort fine
-against it, and the card prints just the date either way.
+against it.
+
+**`--recent` sorts on `added`, so don't backdate it.** Put an old date there and the
+row stops being recent: `--recent 1` after adding a book you've owned since 2009
+selects some *other* row and you print the wrong card. Backdate `acquired` instead —
+nothing sorts on it, and it is what the card shows.
 
 The class and identifier checks always run over the **whole** file, not the selection
 — a duplicate identifier added two batches ago still matters.
@@ -95,7 +100,8 @@ UTF-8 CSV. Quote any field containing a comma. Rows with a blank `id` are skippe
 | `publisher` | | `Vintage Books` | |
 | `published` | | `1974` | Year the **work** first appeared. 1969 for a 1999 Slaughterhouse-Five. Zero-padded for antiquity: `-0029`, `0400` |
 | `location` | | `Study – Case B` | Blank leaves a write-in line on the card |
-| `added` | | `2026-12-07T22:21:02` | ISO 8601 timestamp; drives `--recent`. Card shows the date only |
+| `added` | | `2026-12-07T22:21:02` | ISO 8601 timestamp, written for you; drives `--recent`. Never backdate it |
+| `acquired` | | `2009`, `2009-06`, `2009-06-14` | When the book arrived — as much of it as you know. Defaults to `added`; **this** is the one to hand-edit, and the card prints it |
 
 Only `id`, `title`, `author` and `hls` are needed to print (`translator` prints when set). The rest is catalogue
 detail, which matters now that this file is the record rather than a print queue.

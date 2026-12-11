@@ -148,6 +148,36 @@ Open Library's first-publication year is **the least reliable field either servi
 returns.** It gives 1956 for Slaughterhouse-Five, published 1969. Treat it as a
 suggestion to check, never as something to write unseen.
 
+### Added and acquired
+
+A third pair of dates, for the same reason: one field can't hold two facts.
+
+`added` is when the **row** was written. `hls-add` stamps it and nothing should ever
+edit it, because `--recent N` sorts on it. Backdate it and the row stops being
+recent — add a book you've owned since 2009, run `--recent 1`, and you print a
+different book's card onto label stock.
+
+`acquired` is when the **book** arrived. For something bought and catalogued the
+same day these are the same moment, which is why it defaults to `added`; for a book
+pulled off your own shelf after fifteen years they have nothing to do with each
+other. This is the one to hand-edit, and it is what the card prints.
+
+**Write only the precision you have.** ISO 8601's short forms are the whole point:
+
+| You know | Write |
+|---|---|
+| The day — a receipt, an order history | `2024-03-15` |
+| The month | `2024-03` |
+| The year | `2009` |
+| Nothing | leave it blank |
+
+No "circa" and no question marks: `2009` already says *I know this to the year*, and
+a bare year is honest in a way `2009-01-01` is not. These forms sort correctly
+against each other and against a full timestamp, which is why the column can mix
+them freely. A blank falls back to `added` on the card, so the card always says
+something — but a blank in the file means **unknown**, and that is a better answer
+than a year you invented.
+
 ### Where the DDC comes from
 
 An edition record carries a Dewey number far less often than not — every Russian

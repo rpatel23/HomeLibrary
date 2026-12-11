@@ -46,6 +46,7 @@ COLUMNS = [
     "published",
     "location",
     "added",
+    "acquired",
 ]
 
 
@@ -111,6 +112,13 @@ def build_row(rows, values):
         # Timestamped so `hls-labels --recent N` can pick out a batch without a
         # separate scratch file. ISO 8601 sorts as text.
         row["added"] = dt.datetime.now().isoformat(timespec="seconds")
+    if not row["acquired"]:
+        # Two dates, two jobs. `added` is when the row was written and is what
+        # --recent sorts on, so it is never edited by hand. `acquired` is when the
+        # book arrived, which for a book bought today is the same moment — hence
+        # the default — but for one owned for years is a different fact entirely.
+        # Write only the precision you have: 2009, 2009-06, 2009-06-14.
+        row["acquired"] = row["added"]
     if not row["full_title"]:
         row["full_title"] = row["title"]
 
@@ -233,6 +241,7 @@ def interactive(rows):
 
     values["cutter"] = _ask("Author code override (blank = derive)")
     values["location"] = _ask("Location (blank leaves a write-in line)")
+    values["acquired"] = _ask("Acquired (blank = now; 2009 or 2009-06 if that's all you know)")
     return values
 
 
