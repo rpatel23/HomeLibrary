@@ -493,6 +493,7 @@ let CLASSES = { titles: {}, paths: {}, schedule_version: "" };
 let scope = null;        // selected class code, null = everything
 let open = new Set();    // expanded tree codes
 let detail = null;       // book being shown in full
+let missingId = null;    // a shared link naming a book the catalogue doesn't hold
 let query = "";
 let sortBy = "shelf";
 
@@ -704,6 +705,7 @@ function renderDetail(b) {
     '<div class="detail-ids">' +
     '<span class="call">' + esc(callNumber(b)) + "</span>" +
     '<span class="call">' + esc(identText(b)) + "</span>" +
+    '<button type="button" id="copylink">Copy link</button>' +
     '<span style="color:#555;font-size:10px">' + esc(trail) + "</span>" +
     "</div></div>";
 
@@ -765,9 +767,77 @@ function renderStatus() {
 
 function render() {
   renderTree();
-  if (detail) renderDetail(detail); else renderList();
+  if (detail) renderDetail(detail);
+  else if (missingId) {
+    $("#content").innerHTML = '<div class="status-msg">No book in the catalogue carries ' +
+      "the accession number <code>" + esc(missingId) + "</code>.<br><br>" +
+      "Accession numbers are never reused and rows are never deleted, so a link that " +
+      "worked once still works &mdash; this is almost certainly a typo.</div>";
+  } else renderList();
   renderBreadcrumb();
   renderStatus();
+  // A shared link arrives with the controls blank, so the route drives them too.
+  if ($("#q").value !== query) $("#q").value = query;
+  if ($("#sort").value !== sortBy) $("#sort").value = sortBy;
+  document.title = detail
+    ? detail.title + " :: Home Library"
+    : "Home Library :: " + BOOKS.length + " volumes";
+}
+
+// ─────────────────────────────────────────────────────────── routing
+
+// The hash carries the whole route. Pages serves one static file and cannot
+// rewrite paths, so /book/HLS-000007 would 404 on a reload; #HLS-000007 cannot.
+// A book is addressed by its bare accession number because that is the link worth
+// sharing, and because the number is immutable — reclassify the book, move it,
+// reprint its sticker, and the link still resolves. Everything else rides as
+// key=value: #class=835.2, #q=tolstoy&sort=title.
+const SORTS = ["shelf", "title", "author", "acquired", "id"];
+
+function hashFor() {
+  if (detail) return "#" + detail.id;
+  if (missingId) return "#" + missingId;
+  const p = [];
+  if (scope) p.push("class=" + encodeURIComponent(scope));
+  if (query) p.push("q=" + encodeURIComponent(query));
+  if (sortBy !== "shelf") p.push("sort=" + encodeURIComponent(sortBy));
+  return p.length ? "#" + p.join("&") : "";
+}
+
+function pickId(v) {
+  const want = v.trim().toUpperCase();
+  detail = BOOKS.find(b => (b.id || "").toUpperCase() === want) || null;
+  missingId = detail ? null : v.trim();
+}
+
+function applyHash() {
+  const raw = location.hash.replace(/^#/, "").trim();
+  scope = null; detail = null; query = ""; sortBy = "shelf"; missingId = null;
+  if (!raw) return;
+  if (raw.indexOf("=") === -1) { pickId(decodeURIComponent(raw)); return; }
+  // Split before decoding, so a '&' inside a search term can't end the route.
+  for (const part of raw.split("&")) {
+    const at = part.indexOf("=");
+    if (at === -1) continue;
+    const k = part.slice(0, at);
+    const v = decodeURIComponent(part.slice(at + 1));
+    if (k === "id") pickId(v);
+    else if (k === "class") { scope = v; for (const c of pathOf(v)) open.add(c); }
+    else if (k === "q") query = v;
+    else if (k === "sort" && SORTS.indexOf(v) !== -1) sortBy = v;
+  }
+}
+
+// push for a navigation, replace for typing — otherwise every keystroke in the
+// search box becomes its own history entry and Back takes a dozen presses.
+function go(push) {
+  const h = hashFor();
+  if (h !== location.hash) {
+    const url = location.pathname + location.search + h;
+    if (push) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+  }
+  render();
 }
 
 // ─────────────────────────────────────────────────────────── events
@@ -778,7 +848,16 @@ document.addEventListener("click", e => {
     const code = toggle.getAttribute("data-toggle");
     if (open.has(code)) open.delete(code); else open.add(code);
     e.stopPropagation();
-    render();
+    render();                      // expanding a branch isn't a place you can link to
+    return;
+  }
+  const copy = e.target.closest("#copylink");
+  if (copy) {
+    const url = location.href;
+    navigator.clipboard.writeText(url).then(
+      () => { copy.textContent = "Link copied"; },
+      () => { copy.textContent = url; }   // no clipboard (file://): show it to select
+    );
     return;
   }
   const pick = e.target.closest("[data-pick]");
@@ -786,38 +865,50 @@ document.addEventListener("click", e => {
     const code = pick.getAttribute("data-pick");
     scope = code || null;
     detail = null;
+    missingId = null;
     if (code) for (const c of pathOf(code)) open.add(c);   // reveal the selection
-    render();
+    go(true);
     return;
   }
   const row = e.target.closest(".book");
   if (row) {
     detail = BOOKS.find(b => b.id === row.getAttribute("data-id")) || null;
-    render();
+    missingId = null;
+    go(true);
     return;
   }
-  if (e.target.closest("#back")) { detail = null; render(); }
+  if (e.target.closest("#back")) { detail = null; missingId = null; go(true); }
 });
 
 $("#q").addEventListener("input", e => {
   query = e.target.value;
   detail = null;
-  render();
+  missingId = null;
+  go(false);
 });
 $("#clear").addEventListener("click", () => {
   query = "";
-  $("#q").value = "";
   scope = null;
   detail = null;
-  render();
+  missingId = null;
+  go(true);
 });
-$("#sort").addEventListener("change", e => { sortBy = e.target.value; detail = null; render(); });
+$("#sort").addEventListener("change", e => {
+  sortBy = e.target.value;
+  detail = null;
+  missingId = null;
+  go(true);
+});
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    if (detail) { detail = null; render(); }
-    else if (query) { query = ""; $("#q").value = ""; render(); }
+    if (detail || missingId) { detail = null; missingId = null; go(true); }
+    else if (query) { query = ""; go(true); }
   }
 });
+
+// Back, Forward, and a hash the user edited or pasted into the address bar.
+window.addEventListener("popstate", () => { applyHash(); render(); });
+window.addEventListener("hashchange", () => { applyHash(); render(); });
 
 // ─────────────────────────────────────────────────────────── boot
 
@@ -853,7 +944,7 @@ async function boot() {
     if (!CLASSES.paths[b.hls]) CLASSES.paths[b.hls] = [b.hls];
   }
   for (const code of Object.keys(CLASSES.paths)) open.add(CLASSES.paths[code][0]);
-  document.title = "Home Library :: " + BOOKS.length + " volumes";
+  applyHash();   // a shared link must resolve on first paint, not after a click
   render();
 }
 

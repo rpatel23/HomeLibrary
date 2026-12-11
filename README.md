@@ -158,6 +158,28 @@ finds the books under `835` whose own class is called *Age of the realist novel*
 Terms are ANDed. Sorting by **shelf order** groups the list by class, which is how
 the shelf itself is arranged.
 
+### Sharing a link
+
+The hash is the route. Pages serves one static file and cannot rewrite paths, so
+`/book/HLS-000007` would 404 on a reload; `#HLS-000007` can't.
+
+| Link | Opens |
+|---|---|
+| `#HLS-000007` | that book's details |
+| `#class=835.2` | one class and everything beneath it |
+| `#q=tolstoy` | a search |
+| `#q=tolstoy&sort=title` | a search, sorted by title |
+
+**A book is addressed by its bare accession number**, which is the one thing about it
+that never changes: reclassify it, move it, reprint its sticker, and the link still
+resolves. The detail panel has a **Copy link** button. Back and Forward work; typing
+in the search box replaces the history entry instead of adding one, so Back doesn't
+need a dozen presses.
+
+A link naming a book the catalogue doesn't hold says so rather than quietly showing
+everything. Since accession numbers are never reused and rows are never deleted, a
+link that worked once keeps working.
+
 ### Publishing it on GitHub Pages
 
 Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder **`/ (root)`**.
