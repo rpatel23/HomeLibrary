@@ -65,7 +65,10 @@ gitignored.
 **Everything lives in `data/books.csv`** — there are no scratch or per-batch files.
 To print just what you've added, select it:
 
-- `--recent N` takes the N most recently added, newest first, ordered by `added`.
+- `--recent N` takes the N most recently added, ordered by `added`, newest batch
+  first. Rows sharing a second keep the file's order, so one batch prints
+  oldest-first within itself — the order you want on a sheet. Which rows you get
+  is the same either way.
 - `--id ID` takes named books; pass it more than once for several.
 
 `added` is an ISO 8601 timestamp (`2026-12-07T22:21:02`) so same-day additions still

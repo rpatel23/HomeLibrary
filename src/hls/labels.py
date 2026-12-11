@@ -109,11 +109,17 @@ def acquired_date(b):
 
 
 def select_recent(books, n):
-    """The n most recently added, newest first.
+    """The n most recently added, newest batch first.
 
     `added` is ISO 8601, which sorts correctly as text, so a date-only value from
-    an older row still orders against a timestamp. Rows with no date sort last.
-    Ties keep the file's own order.
+    an older row still orders against a timestamp. Rows with no date sort last,
+    so a row whose `added` is empty is never picked as recent.
+
+    Not strictly newest-first: `added` is stamped to the second, and the sort is
+    stable, so rows sharing a second keep the file's order — ascending accession.
+    One batch added in the same second therefore prints oldest-first within
+    itself, which is the order you want on a sheet, while separate batches still
+    come back newest first. The selection is unaffected either way.
     """
     return sorted(books, key=lambda b: (b.get("added") or "").strip(), reverse=True)[:n]
 
@@ -601,7 +607,7 @@ def main():
         "--recent",
         type=int,
         metavar="N",
-        help="print only the N most recently added, newest first",
+        help="print only the N most recently added (a same-second batch keeps file order)",
     )
     ap.add_argument("--id", action="append", metavar="ID", help="print only these ids; repeatable")
     a = ap.parse_args()
