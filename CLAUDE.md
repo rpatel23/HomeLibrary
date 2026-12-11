@@ -181,5 +181,13 @@ out byte-identical. If output *should* change, say what and why.
 
 ## Git
 
-`main`, pushed to a private GitHub repo. Force-pushing is expected and unblocked —
-`git pushf` is `push --force-with-lease`.
+`main`, pushed to a **public** GitHub repo — public since 2026-12-11, so that Pages
+could serve `index.html`. Everything committed here is world-readable, git history
+included; say so before adding anything that looks private. Force-pushing is
+expected and unblocked — `git pushf` is `push --force-with-lease`.
+
+**Pushing `main` is permitted — do it without asking** when the work is committed.
+`Bash(git push)` and `Bash(git push *)` are in `.claude/settings.json`'s allow
+list, so a refusal is a transient classifier call, not a policy; retry it once.
+This permits the push, not the commit: still commit only what was asked for, and
+report afterwards what went up.
