@@ -199,7 +199,7 @@ uv run hls-catalog data/books.csv --no-index
 ```
 
 The viewer's listing, as paper — for keeping in the library, where there is no
-search box. Two sequences:
+search box. Three sequences:
 
 1. **The classified shelf list**, grouped by HLS class in call-number order, so it
    matches the shelf and you can walk along with it in hand. Each book gets a short
@@ -209,8 +209,15 @@ search box. Two sequences:
 2. **The author index**, A–Z, one line per book with a dot leader to its call
    number. This is what replaces the search box. An author filed in two classes
    appears once here and twice in the shelf list.
+3. **The publisher list**, A–Z, titles run together beside each name at 7.5pt with
+   no call numbers — the densest thing in the document and the least complete on
+   purpose. It answers what else came from one house and sends you to the shelf
+   list for anything more. Imprints are **not** merged: `Vintage` and `Vintage
+   Books` stay apart because `data/books.csv` holds them apart, and deciding they
+   are one publisher is a change to the catalogue, not to its printing.
 
-48 books come to 7 pages. `--no-index` drops the second sequence.
+48 books come to 8 pages, with all 38 publishers on the last one. `--no-index`
+drops both indexes, leaving the shelf list alone.
 
 **A class heading and a book look nothing alike**, which takes three cues, because
 a class code and a call number are both short bold monospace strings beginning with

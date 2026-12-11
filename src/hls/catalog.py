@@ -2,13 +2,16 @@
 
     uv run hls-catalog data/books.csv
 
-Two sequences, because paper has no search box:
+Three sequences, because paper has no search box:
 
   1. **The classified shelf list**, grouped by HLS class in call-number order. This
      is the one that matches the shelf, so you can walk along with it in hand.
   2. **The author index**, A–Z, one line per book with its call number. This is the
      paper substitute for the search box: an author in two classes appears once
      here, and twice in the shelf list.
+  3. **The publisher list**, A–Z, titles run together beside each name. The densest
+     thing in the document and the least complete on purpose — it answers what else
+     came from one house, and sends you to the shelf list for anything more.
 
 It reads `data/books.csv` and nothing else, runs the same advisory checks
 `hls-labels` runs, and imports the call number and accession number from
@@ -80,6 +83,15 @@ MONO = "Courier-Bold"
 MONO_LIGHT = "Courier"
 
 INDEX_SECTION = "Authors, A–Z"
+PUBLISHER_SECTION = "Publishers, listed"
+PUB_W = 1.78 * inch  # the left column of the publisher list
+
+# A class heading is set smaller than the books beneath it. The chip, the band and
+# the outdent separate it; size would only make it shout over the titles.
+# Kept off 9.5, which is the book title's size: a class name set identically to the
+# titles beneath it is the very confusion the chip and the outdent exist to prevent.
+CLASS_CODE_PT = 9
+CLASS_NAME_PT = 9
 
 
 def year_text(v):
@@ -243,30 +255,33 @@ def class_head(p, code, titles, trail):
     solid navy chip at the left. The chip is the only white text in the document,
     and the band is the only tinted area, so a heading cannot be read as a book.
     """
-    p.need(54)
+    # Smaller type than the books it heads. The chip, the band and the outdent do
+    # the separating now, so size no longer has to, and a heading that shouted was
+    # competing with the titles underneath it for no purpose.
+    p.need(66)
     c = p.c
-    band_h = 16
+    band_h = 13
     top = p.y + 2
 
     c.setFillColorRGB(*BAND)
     c.rect(p.left, top - band_h, p.width, band_h, stroke=0, fill=1)
-    chip_w = c.stringWidth(code, MONO, 10.5) + 11
+    chip_w = c.stringWidth(code, MONO, CLASS_CODE_PT) + 10
     c.setFillColorRGB(*NAVY)
     c.rect(p.left, top - band_h, chip_w, band_h, stroke=0, fill=1)
 
-    base = top - band_h + 4.8
+    base = top - band_h + 3.9
     c.setFillColorRGB(*WHITE)
-    c.setFont(MONO, 10.5)
-    c.drawString(p.left + 5.5, base, code)
+    c.setFont(MONO, CLASS_CODE_PT)
+    c.drawString(p.left + 5, base, code)
     c.setFillColorRGB(*NAVY)
-    c.setFont(BOLD, 11)
-    c.drawString(p.left + chip_w + 7, base, titles or "Unlisted class")
-    h = 24
+    c.setFont(BOLD, CLASS_NAME_PT)
+    c.drawString(p.left + chip_w + 6, base, titles or "Unlisted class")
+    h = 20
     if trail:
         c.setFillColorRGB(*NAVY_MUTED)
-        c.setFont(BODY, 7.5)
-        c.drawString(p.left + chip_w + 7, p.y - 22, trail)
-        h = 34
+        c.setFont(BODY, 7)
+        c.drawString(p.left + chip_w + 6, p.y - 19, trail)
+        h = 29
     p.gap(h)
 
 
@@ -401,6 +416,47 @@ def author_index(p, books):
     p.gap(4)
 
 
+def publisher_list(p, books):
+    """Publishers A–Z, their titles run together beside them.
+
+    Deliberately the densest thing in the document: 7.5pt, titles semicolon-run
+    rather than one per line, no call numbers. It answers "what else do I have from
+    these people" and nothing else — the shelf list is where you go for a record.
+
+    Imprints are not merged. `Vintage` and `Vintage Books` stay apart because
+    `data/books.csv` holds them apart, and deciding they are one publisher is a
+    change to the catalogue, not to its printing.
+    """
+    section_head(p, PUBLISHER_SECTION, break_page=True)
+    groups = {}
+    for b in books:
+        name = (b.get("publisher") or "").strip() or "[no publisher recorded]"
+        groups.setdefault(name, []).append(b)
+
+    c = p.c
+    for name in sorted(groups, key=str.casefold):
+        titles = "; ".join(
+            sorted(((b.get("title") or "").strip() for b in groups[name]), key=str.casefold)
+        )
+        name_lines = wrap(c, name, BOLD, 7.5, PUB_W - 8)
+        title_lines = wrap(c, titles, BODY, 7.5, p.width - PUB_W)
+        h = 9 * max(len(name_lines), len(title_lines)) + 2.5
+        p.need(h)
+
+        y = p.y
+        c.setFillColorRGB(*INK)
+        c.setFont(BOLD, 7.5)
+        for line in name_lines:
+            c.drawString(p.left, y - 7, line)
+            y -= 9
+        y = p.y
+        c.setFont(BODY, 7.5)
+        for line in title_lines:
+            c.drawString(p.left + PUB_W, y - 7, line)
+            y -= 9
+        p.gap(h)
+
+
 def build(books, out, with_index=True):
     sched = None
     try:
@@ -431,6 +487,7 @@ def build(books, out, with_index=True):
     shelf_list(p, books, titles, trails)
     if with_index:
         author_index(p, books)
+        publisher_list(p, books)
     c.save()
     return p.n
 
@@ -441,7 +498,9 @@ def main():
     ap.add_argument("csv")
     ap.add_argument("--out", default="hls-catalog.pdf")
     ap.add_argument(
-        "--no-index", action="store_true", help="shelf list only, without the author index"
+        "--no-index",
+        action="store_true",
+        help="shelf list only, without the author index or the publisher list",
     )
     a = ap.parse_args()
 
