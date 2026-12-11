@@ -7,21 +7,27 @@ shouldn't become one. **Keep it lightweight**: resist adding dependencies, layer
 config or abstraction. The deliverable is ink on paper, so a change that looks fine
 in a diff can still ruin a sheet of label stock.
 
-## Status: NOT LIVE
+## Status: LIVE
 
-**Nothing has been printed yet** — not one card, not one sticker. I will tell you
-explicitly when I begin printing; until I do, assume this is still true, and don't
-infer otherwise from the catalogue's size or from a generated PDF.
+**Printing has begun as of 2026-12-11.** Stickers are going inside books. The window
+in which anything could be renumbered is closed, and the rules below are no longer
+suspended — they are absolute:
 
-While not live, **everything is open to change, accession numbers included.** Rows
-may be renumbered, reordered or deleted. Propose structural changes freely rather
-than working around the numbering — this is the cheap moment to get it wrong, so
-say so if you think the scheme is wrong.
+- **Never reuse an accession number**, and **never delete a row.** A number that is
+  glued inside a book cannot be corrected, and the next number is derived from the
+  rows present, so removing the highest one frees it for silent reuse.
+- **Never renumber.** `data/books.csv` row order and `id` values are now fixed.
 
-The day the first sheet goes through the printer, that stops: the rules below about
-never reusing a number and never deleting a row become absolute, because a sticker
-glued inside a book cannot be corrected. Update this section when the status
-changes.
+What is *still* free to change is the **call number** — `hls`, `cutter`, `published`.
+Reclassifying never breaks a book's identity, which is the whole reason the two
+numbers are separate. But it is no longer free: the sticker prints the call number
+as well as the id, so a book already stickered needs that sticker reprinted and
+replaced. Say so when proposing a reclassification, and give the
+`uv run hls-labels data/books.csv --id …` line to reprint it.
+
+A sticker printed at any point may carry a stale call number if its row changed
+afterwards. When a physical book and the catalogue disagree, the `id` is
+authoritative and the printed call number is not.
 
 ## How to work here
 
@@ -104,14 +110,16 @@ out byte-identical. If output *should* change, say what and why.
 - **Two numbers, two jobs — don't merge them.** `id` is an accession number
   (`HLS-000007`): immutable, meaningless, what the barcode encodes. The call number
   (`835.2 TOL 1899`, from `hls` + `cutter` + `published`) says where the book
-  shelves and is free to change. An earlier scheme put the class and author code
-  *in* the identifier; reclassifying then invalidated a sticker already inside a
-  book. Don't reintroduce that.
+  shelves and may still change. An earlier scheme put the class and author code
+  *in* the identifier; reclassifying then destroyed the identity of a book already
+  stickered. Don't reintroduce that. Note what separating them does and does not
+  buy now that printing has started: reclassifying leaves the id, the barcode and
+  the book's identity intact, but the sticker prints the **call number too**, so
+  that line goes stale and the sticker needs replacing. Cheap, not free.
 - **Accession numbers are never reused**, even when a book leaves. Don't renumber
   `data/books.csv`, and **never delete a row** — the next number is derived from the
-  rows present, so deleting the highest one frees it for silent reuse. *Suspended
-  while the status above reads NOT LIVE:* with nothing printed there is no sticker
-  to invalidate, so renumbering is allowed until I say printing has begun.
+  rows present, so deleting the highest one frees it for silent reuse. The system is
+  live; this is absolute, not advisory.
 - **`published` is load-bearing.** It is the call number's work mark; without it
   `835.2 TOL` covers every Tolstoy in the class. `check_ids()` warns when it's
   missing and when one call number covers two titles. For antiquity it is a

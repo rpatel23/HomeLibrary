@@ -13,8 +13,12 @@ object*, the other says *where it goes*, and only the second is allowed to chang
 | Example | `HLS-000007` | `835.2 TOL 1899` |
 | Answers | which physical object is this | where does it shelve, what is it |
 | Stored in | the `id` column | derived from `hls`, `cutter`, `published` |
-| Changes | **never** | whenever you reclassify |
+| Changes | **never** | whenever you reclassify — then reprint the sticker |
 | On the sticker | the barcode | the printed line |
+
+**The library is live as of 2026-12-11** — stickers are going into books. "Never" in
+the first column now means never, and a change in the second column has a physical
+cost. See [Reclassifying a marked book](#reclassifying-a-marked-book).
 
 ### Accession number
 
@@ -64,14 +68,36 @@ is "Spirituality and Cosmology" where DDC 200 is Religion, and HLS 0.7 has no
 aren't in it.
 
 Dates are ISO 8601. `added` is a timestamp (`2026-12-07T22:21:02`) so that
-`hls-labels --recent N` can pick out a batch without a scratch file; the card shows
-only the date part. Older date-only values still sort correctly against it.
+`hls-labels --recent N` can pick out a batch without a scratch file. Older date-only
+values still sort correctly against it. The date the card prints is `acquired`, not
+`added` — see [Added and acquired](#added-and-acquired).
 
 **Titles are stored twice.** `title` is the short form that goes on the card and
 sticker; `full_title` is the complete one with subtitles, for the catalogue. For
 *Slaughterhouse-Five* those are `Slaughterhouse-Five` and `Slaughterhouse-Five, or
 The Children's Crusade: A Duty-Dance with Death`. Only `title` is printed — a full
 title would blow the card's three-line budget.
+
+### Reclassifying a marked book
+
+Moving a book to a different class is still allowed and always will be — that is why
+the two numbers are separate. What changed when printing began is the cost.
+
+The `id`, the barcode and the book's identity are untouched by a reclassification;
+nothing about `HLS-000007` can go stale. But the sticker carries the call number as
+well, in the large line under the barcode, so after changing `hls`, `cutter` or
+`published` that line is wrong on a sticker already inside the book.
+
+```
+uv run hls-labels data/books.csv --id HLS-000007    # reprint just that one
+```
+
+Then replace the sticker. The old one lifts with a little heat; if it tears, put the
+new one in the bottom outer corner rather than fighting the residue.
+
+So: reclassify when the classification is wrong, and don't contort the catalogue to
+avoid it. Just don't do it casually in batches — each one is a label and a minute
+with a book in your hands.
 
 ### Translations
 
