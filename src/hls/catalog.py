@@ -54,12 +54,20 @@ INK = (0.1, 0.1, 0.1)
 MUTED = (0.42, 0.42, 0.42)
 RULE = (0.72, 0.72, 0.72)
 
+# Navy marks the classification, black the book. A class code and a call number are
+# both short monospace strings beginning with the same digits, so on a dense page
+# they read as the same kind of thing; colour is what separates a shelf's address
+# from a book's. It is the viewer's own accent (#000080), so the page and the screen
+# agree. Dark enough that a mono printer renders it near-black rather than a grey
+# lighter than the body text, which would invert the hierarchy.
+NAVY = (0, 0, 0.5)
+NAVY_MUTED = (0.3, 0.3, 0.46)
+
 BODY = "Helvetica"
 BOLD = "Helvetica-Bold"
 MONO = "Courier-Bold"
 MONO_LIGHT = "Courier"
 
-SHELF_SECTION = "The shelves, in order"
 INDEX_SECTION = "Authors, A–Z"
 
 
@@ -190,7 +198,7 @@ def title_block(p, printed, total, sched_note):
     c.drawString(p.left, p.y - 18, "Home Library")
     c.setFillColorRGB(*MUTED)
     c.setFont(BODY, 9)
-    c.drawString(p.left, p.y - 33, "Classified catalogue of the shelves")
+    c.drawString(p.left, p.y - 33, "Classified catalog")
     c.setFont(BODY, 8)
     c.drawString(p.left, p.y - 46, f"{total} volumes · printed {printed} · {sched_note}")
     c.setStrokeColorRGB(*INK)
@@ -221,18 +229,20 @@ def class_head(p, code, titles, trail):
     """A class heading, kept with whatever follows it."""
     p.need(46)
     c = p.c
-    c.setStrokeColorRGB(*RULE)
-    c.setLineWidth(0.4)
+    # The rule carries the colour too, so the heading still separates itself from
+    # the book above it when the page is printed in black and white.
+    c.setStrokeColorRGB(*NAVY)
+    c.setLineWidth(0.6)
     c.line(p.left, p.y + 4, PAGE_W - MARGIN, p.y + 4)
 
-    c.setFillColorRGB(*INK)
+    c.setFillColorRGB(*NAVY)
     c.setFont(MONO, 10)
     c.drawString(p.left, p.y - 10, code)
     c.setFont(BOLD, 10.5)
     c.drawString(p.left + CALL_W, p.y - 10, titles or "Unlisted class")
     h = 22
     if trail:
-        c.setFillColorRGB(*MUTED)
+        c.setFillColorRGB(*NAVY_MUTED)
         c.setFont(BODY, 7.5)
         c.drawString(p.left + CALL_W, p.y - 20, trail)
         h = 31
@@ -332,7 +342,10 @@ def index_entry(p, b):
 
 
 def shelf_list(p, books, titles, trails):
-    section_head(p, SHELF_SECTION, break_page=False)
+    # No section heading and no running head: the shelf list is the document, and
+    # labelling it only competed with the class headings, which are what you
+    # actually navigate by. The author index still names itself, because it is the
+    # exception you need to know you have reached.
     current = None
     for b in sorted(books, key=shelf_key):
         code = (b.get("hls") or "").strip()
@@ -385,7 +398,7 @@ def build(books, out, with_index=True):
     c = canvas.Canvas(out, pagesize=letter)
     c.setTitle("Home Library — classified catalogue")
     c.setAuthor("Home Library System")
-    p = Page(c, printed, len(books), note, section=SHELF_SECTION)
+    p = Page(c, printed, len(books), note)
     title_block(p, printed, len(books), note)
     shelf_list(p, books, titles, trails)
     if with_index:

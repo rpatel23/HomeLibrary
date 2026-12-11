@@ -212,6 +212,13 @@ search box. Two sequences:
 
 48 books come to 7 pages. `--no-index` drops the second sequence.
 
+**Navy marks the classification, black the book.** A class code and a call number
+are both short monospace strings starting with the same digits, so on a dense page
+they read as the same kind of thing — colour is what separates a shelf's address
+from a book's. It's the viewer's own accent, so page and screen agree, and it is
+dark enough that a black-and-white printer renders it near-black rather than a grey
+lighter than the body text.
+
 Unlike the viewer, this runs in Python, so it reads `HLS_SCHEDULE_PATH` directly and
 titles each section with its whole trail — `100 Philosophy, Psychology, and Samskara
 › 130 Philosophy and philosophical thought`. Without the schedule it prints bare
